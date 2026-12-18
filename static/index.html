@@ -11,29 +11,42 @@
     textarea { width: 100%; min-height: 5rem; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; }
     button { margin-top: 0.5rem; padding: 0.6rem 1.2rem; background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
     button:hover { background: #1d4ed8; }
+    button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    textarea:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
     pre { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: 0.85rem; }
     .hint { color: #64748b; font-size: 0.9rem; }
   </style>
 </head>
 <body>
-  <h1>Campus FAQ Router</h1>
-  <p class="hint">Mock AI routing for student society questions. Try: &ldquo;How do I join?&rdquo; or &ldquo;When is the next workshop?&rdquo;</p>
-  <label for="q">Your question</label>
-  <textarea id="q" placeholder="e.g. Where is tomorrow's talk?"></textarea>
-  <button type="button" id="go">Route question</button>
-  <h2>Response</h2>
-  <pre id="out">Submit a question to see intent, route, and answer.</pre>
+  <main>
+    <h1>Campus FAQ Router</h1>
+    <p class="hint" id="hint">Mock AI routing for student society questions. Try: &ldquo;How do I join?&rdquo; or &ldquo;When is the next workshop?&rdquo;</p>
+    <label for="q">Your question</label>
+    <textarea id="q" name="question" placeholder="e.g. Where is tomorrow's talk?" aria-describedby="hint"></textarea>
+    <button type="button" id="go">Route question</button>
+    <h2 id="response-heading">Response</h2>
+    <pre id="out" role="status" aria-live="polite" aria-labelledby="response-heading">Submit a question to see intent, route, and answer.</pre>
+  </main>
   <script>
-    document.getElementById("go").addEventListener("click", async () => {
+    async function routeQuestion() {
       const question = document.getElementById("q").value.trim();
       if (!question) return;
+      const out = document.getElementById("out");
+      out.textContent = "Routing…";
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question }),
       });
       const data = await res.json();
-      document.getElementById("out").textContent = JSON.stringify(data, null, 2);
+      out.textContent = JSON.stringify(data, null, 2);
+    }
+    document.getElementById("go").addEventListener("click", routeQuestion);
+    document.getElementById("q").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        routeQuestion();
+      }
     });
   </script>
 </body>
