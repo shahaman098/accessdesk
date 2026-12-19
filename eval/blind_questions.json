@@ -1,0 +1,17 @@
+[
+  ["Is there a lift in the engineering building?", "step_free_access"],
+  ["I'm autistic and the freshers fair was too much, where can I go to calm down?", "sensory_quiet_space"],
+  ["Can I have a scribe or a laptop in my exam?", "adjustments"],
+  ["Do the society talks have live subtitles?", "communication_access"],
+  ["I couldn't make it to Monday's lecture, can I watch it later?", "lecture_access"],
+  ["Can I get my reading in a font that's easier for me?", "accessible_formats"],
+  ["I don't have a laptop for coursework", "digital_access"],
+  ["My English is not very good and the essay question confuses me", "language_support"],
+  ["I have ADHD and struggle to meet deadlines, can I get more time?", "adjustments"],
+  ["Someone made racist comments to me in the group chat", "welfare"],
+  ["How much does it cost to become a member?", "membership"],
+  ["My hearing aid doesn't pick up the lecturer", "communication_access"],
+  ["I use crutches at the moment, is there a ramp at the front?", "step_free_access"],
+  ["Is there a screen reader friendly version of the handbook?", "accessible_formats"],
+  ["The wifi in halls keeps dropping and I can't load the module page", "digital_access"]
+]

@@ -3,6 +3,11 @@
 The browser version in `docs/router.js` implements the same scoring so the
 static site works with no server. Keywords match at the start of a word, so
 "autis" matches "autistic" but "hi" does not match "which".
+
+Scoring: each matched keyword adds 1 (plus 0.2 per extra word in a phrase, so
+"accessible toilet" beats "where"). Generic words in WEAK add only 0.4, so a
+question is never routed on "where" or "hall" alone when a real topic word
+is present. Below MIN_SCORE the question goes to the general answer.
 """
 
 from __future__ import annotations
@@ -11,6 +16,9 @@ import re
 from dataclasses import dataclass
 
 from app.faq_data import FAQ_ENTRIES, FaqEntry
+
+WEAK = frozenset({"when", "next", "where", "talk", "hall", "location", "calendar", "notes", "slides", "language", "computer"})
+MIN_SCORE = 0.8
 
 
 @dataclass(frozen=True)
@@ -26,20 +34,23 @@ class RouteResult:
 
 
 def _normalize(text: str) -> str:
-    return re.sub(r"\s+", " ", text.strip().lower())
+    text = text.strip().lower().replace("\u2019", "'")
+    return re.sub(r"\s+", " ", text)
 
 
 def _matches(question: str, keyword: str) -> bool:
     return re.search(r"\b" + re.escape(keyword), question) is not None
 
 
+def _weight(keyword: str) -> float:
+    if keyword in WEAK:
+        return 0.4
+    return 1.0 + 0.2 * (len(keyword.split()) - 1)
+
+
 def _score_entry(question: str, entry: FaqEntry) -> tuple[float, tuple[str, ...]]:
     matched = tuple(kw for kw in entry.keywords if _matches(question, kw))
-    if not matched:
-        return 0.0, ()
-    base = len(matched) / max(len(entry.keywords), 1)
-    boost = min(0.35, 0.15 * len(matched))
-    return min(1.0, base + boost), matched
+    return round(sum(_weight(kw) for kw in matched), 4), matched
 
 
 def _result(entry: FaqEntry, conf: float, matched: tuple[str, ...], answer: str | None = None) -> RouteResult:
@@ -71,7 +82,7 @@ def route_question(question: str) -> RouteResult:
             best = (score, entry, matched)
 
     score, entry, matched = best
-    if entry is None:
-        g_score, g_matched = _score_entry(q, general)
-        return _result(general, max(0.25, g_score) if g_matched else 0.3, g_matched)
-    return _result(entry, min(0.95, 0.4 + score), matched)
+    if entry is None or score < MIN_SCORE:
+        _, g_matched = _score_entry(q, general)
+        return _result(general, 0.3, g_matched)
+    return _result(entry, min(0.95, 0.35 + 0.2 * score), matched)

@@ -2,16 +2,17 @@
 (function (global) {
   "use strict";
 
+  const WEAK = new Set(["when", "next", "where", "talk", "hall", "location", "calendar", "notes", "slides", "language", "computer"]);
+  const MIN_SCORE = 0.8;
   function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
-  function normalize(t) { return (t || "").trim().toLowerCase().replace(/\s+/g, " "); }
+  function normalize(t) { return (t || "").trim().toLowerCase().replace(/\u2019/g, "'").replace(/\s+/g, " "); }
+  function weight(kw) { return WEAK.has(kw) ? 0.4 : 1 + 0.2 * (kw.split(" ").length - 1); }
   function matches(q, kw) { return new RegExp("\\b" + escapeRe(kw)).test(q); }
 
   function scoreEntry(q, entry) {
     const matched = entry.keywords.filter((kw) => matches(q, kw));
-    if (!matched.length) return [0, []];
-    const base = matched.length / Math.max(entry.keywords.length, 1);
-    const boost = Math.min(0.35, 0.15 * matched.length);
-    return [Math.min(1, base + boost), matched];
+    const score = matched.reduce((a, kw) => a + weight(kw), 0);
+    return [Math.round(score * 10000) / 10000, matched];
   }
 
   function result(entry, conf, matched, answer) {
@@ -35,11 +36,11 @@
       if (score > best[0]) best = [score, entry, matched];
     }
     const [score, entry, matched] = best;
-    if (!entry) {
-      const [gs, gm] = scoreEntry(q, general);
-      return result(general, gm.length ? Math.max(0.25, gs) : 0.3, gm);
+    if (!entry || score < MIN_SCORE) {
+      const gm = scoreEntry(q, general)[1];
+      return result(general, 0.3, gm);
     }
-    return result(entry, Math.min(0.95, 0.4 + score), matched);
+    return result(entry, Math.min(0.95, 0.35 + 0.2 * score), matched);
   }
 
   global.AccessDeskRouter = { routeQuestion };

@@ -18,7 +18,7 @@ DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
 
 app = FastAPI(
     title="AccessDesk",
-    description="Accessible campus help: access questions answered in plain language and routed to the right team.",
+    description="AccessDesk: assignment briefs made clear, and access questions answered in plain language.",
     version="0.2.0",
 )
 

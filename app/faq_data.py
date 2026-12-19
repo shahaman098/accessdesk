@@ -63,11 +63,50 @@ FAQ_ENTRIES: tuple[FaqEntry, ...] = (
         mock_action="send_access_map",
     ),
     FaqEntry(
+        intent="language_support",
+        label="English as an additional language",
+        keywords=(
+            "english", "first language", "second language", "language", "translat", "eal",
+            "international student", "don't understand", "dont understand",
+        ),
+        answer=(
+            "The Academic English team runs free drop-ins and one-to-one sessions on reading "
+            "assignment briefs and academic writing. You can also paste your brief into "
+            "'Understand an assignment brief' on this page to get a shorter, plainer version "
+            "with the deadline and tasks pulled out."
+        ),
+        plain=(
+            "The Academic English team can help you for free. You can also paste your assignment "
+            "brief into the box at the top of this page. It makes the brief shorter and clearer."
+        ),
+        route_to="academic_english_team",
+        mock_action="book_language_session",
+    ),
+    FaqEntry(
+        intent="digital_access",
+        label="Internet, devices and offline study",
+        keywords=(
+            "internet", "wifi", "wi-fi", "offline", "connection", "bandwidth", "mobile data",
+            "laptop", "device", "old phone", "computer",
+        ),
+        answer=(
+            "Students can borrow a laptop or a mobile data dongle from the library for the term. "
+            "Lecture recordings and readings can be downloaded on campus Wi-Fi to use offline. "
+            "This page also keeps working without a connection once it has loaded."
+        ),
+        plain=(
+            "You can borrow a laptop or a data dongle from the library. You can download lectures "
+            "to watch offline. This page works offline after it loads once."
+        ),
+        route_to="library_it_desk",
+        mock_action="reserve_loan_device",
+    ),
+    FaqEntry(
         intent="communication_access",
         label="Captions, BSL and hearing access",
         keywords=(
             "bsl", "sign language", "interpreter", "caption", "subtitle", "deaf",
-            "hard of hearing", "hearing", "transcript", "loop", "lip read",
+            "hard of hearing", "hear", "transcript", "loop", "lip read",
         ),
         answer=(
             "Society events can book a BSL interpreter or live captioner with 5 working days' "
@@ -118,6 +157,26 @@ FAQ_ENTRIES: tuple[FaqEntry, ...] = (
         ),
         route_to="committee_inbox",
         mock_action="queue_format_conversion",
+    ),
+    FaqEntry(
+        intent="lecture_access",
+        label="Keeping up with lectures",
+        keywords=(
+            "lecture", "recorded", "recording", "too fast", "keep up", "slides",
+            "lecture notes", "notes", "replay", "missed a lecture", "missed the lecture",
+        ),
+        answer=(
+            "Most lectures are recorded and appear on the module page within 24 hours, with "
+            "automatic captions. Slides are posted before the lecture so you can read ahead or "
+            "enlarge them. If a lecture you need was not recorded, ask the module leader; a "
+            "reasonable adjustment can make recording a requirement for your modules."
+        ),
+        plain=(
+            "Most lectures are recorded. You can watch them again within 1 day, with captions. "
+            "Slides go online before the lecture. If a lecture was not recorded, ask your lecturer."
+        ),
+        route_to="module_leader",
+        mock_action="request_recording",
     ),
     FaqEntry(
         intent="membership",

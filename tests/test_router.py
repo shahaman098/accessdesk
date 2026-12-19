@@ -28,6 +28,17 @@ CASES = [
     ("When is the next workshop event?", "events"),
     ("Can I book a room for our meetup?", "room_booking"),
     ("I need welfare support, something unsafe happened", "welfare"),
+    # Unscripted questions from the 19 Dec review that the first router got wrong.
+    ("I use a wheelchair, how do I get into the library?", "step_free_access"),
+    ("my lecturer talks too fast and I cant keep up", "lecture_access"),
+    ("I have dyslexia and the reading list is overwhelming", "adjustments"),
+    ("Can lectures be recorded?", "lecture_access"),
+    ("I am blind, how do I read the slides?", "accessible_formats"),
+    ("English is not my first language, I dont understand the assignment", "language_support"),
+    ("I cant hear in the big lecture hall", "communication_access"),
+    ("I get panic attacks in exams", "adjustments"),
+    ("Where is the accessible toilet?", "step_free_access"),
+    ("My internet is bad at home, can I still do the course?", "digital_access"),
 ]
 
 

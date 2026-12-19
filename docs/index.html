@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AccessDesk: accessible campus help</title>
-  <meta name="description" content="Ask a campus access question by typing or speaking. Get a clear answer, in plain language if you want, read aloud, and routed to the right person." />
+  <title>AccessDesk: make an assignment brief clear</title>
+  <meta name="description" content="Paste an assignment brief and get the deadline, a step-by-step checklist and a plain-language version, read aloud if you want. Works offline. Plus answers to campus access questions." />
   <style>
     :root {
-      --bg: #f8fafc; --fg: #0f172a; --muted: #475569; --card: #ffffff; --line: #cbd5e1;
-      --accent: #1d4ed8; --accent-fg: #ffffff; --focus: #b45309; --chip: #e0e7ff;
+      --bg: #f8fafc; --fg: #0f172a; --muted: #475569; --card: #ffffff; --line: #94a3b8;
+      --accent: #1d4ed8; --accent-fg: #ffffff; --focus: #b45309; --chip: #e0e7ff; --warn: #fef3c7; --warn-line: #b45309;
       --scale: 1; --spacing: normal; --word: normal; --line-h: 1.5;
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     }
@@ -16,16 +16,20 @@
     body { margin: 0; background: var(--bg); color: var(--fg); line-height: var(--line-h);
            letter-spacing: var(--spacing); word-spacing: var(--word); }
     body.contrast { --bg: #000; --fg: #fff; --muted: #e5e5e5; --card: #000; --line: #fff;
-                    --accent: #ffeb3b; --accent-fg: #000; --focus: #00e5ff; --chip: #1a1a1a; }
+                    --accent: #ffeb3b; --accent-fg: #000; --focus: #00e5ff; --chip: #1a1a1a; --warn: #000; --warn-line: #ffeb3b; }
     body.readable { --spacing: 0.06em; --word: 0.16em; --line-h: 1.9; }
     body.readable, body.readable button, body.readable textarea { font-family: Verdana, Tahoma, sans-serif; }
+    a { color: var(--accent); }
+    body.contrast a { color: #ffeb3b; }
     .skip { position: absolute; left: -999px; top: 0; background: var(--accent); color: var(--accent-fg); padding: .6rem 1rem; }
     .skip:focus { left: 1rem; z-index: 10; }
-    header, main, footer { max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
+    header, main, footer { max-width: 48rem; margin: 0 auto; padding: 0 1rem; }
     header { padding-top: 1.5rem; }
     h1 { font-size: 1.8rem; margin: 0 0 .25rem; }
+    h2 { font-size: 1.4rem; margin: 2rem 0 .5rem; }
+    h3 { font-size: 1.1rem; margin: 1rem 0 .4rem; }
     .tag { color: var(--muted); margin: 0 0 1rem; }
-    fieldset { border: 1px solid var(--line); border-radius: 10px; padding: .75rem 1rem; margin: 0 0 1.25rem;
+    fieldset { border: 1px solid var(--line); border-radius: 10px; padding: .75rem 1rem; margin: 0 0 1rem;
                display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; }
     legend { font-weight: 600; padding: 0 .3rem; }
     .toggle { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; cursor: pointer; }
@@ -39,76 +43,134 @@
     label.big { display: block; font-weight: 600; font-size: 1.1rem; margin-bottom: .4rem; }
     textarea { font: inherit; width: 100%; box-sizing: border-box; min-height: 5.5rem; padding: .75rem;
                border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); }
+    #brief { min-height: 10rem; }
     .row { display: flex; flex-wrap: wrap; gap: .6rem; margin: .6rem 0 1rem; }
     .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
     .chips button { background: var(--chip); color: var(--fg); border-color: var(--line); font-size: .95rem; }
     .card { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 1rem 1.25rem; }
-    .card h2 { margin: 0 0 .5rem; font-size: 1.3rem; }
+    .card > h3:first-child { margin-top: 0; }
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: .6rem; margin: 0; }
+    .facts div { border: 1px solid var(--line); border-radius: 8px; padding: .5rem .75rem; }
+    .facts dt { font-size: .9rem; color: var(--muted); }
+    .facts dd { margin: 0; font-weight: 700; font-size: 1.1rem; }
+    .steps { padding-left: 0; list-style: none; }
+    .steps li { margin: .35rem 0; }
+    .steps label { display: flex; gap: .6rem; align-items: flex-start; cursor: pointer; }
+    .steps input { width: 1.25rem; height: 1.25rem; margin-top: .25rem; flex: none; accent-color: var(--accent); }
+    .steps input:checked + span { text-decoration: line-through; color: var(--muted); }
+    .warn { background: var(--warn); border-left: 4px solid var(--warn-line); padding: .5rem .9rem; border-radius: 6px; }
+    .plain p { margin: .35rem 0; }
+    .words { display: grid; grid-template-columns: 1fr; gap: .15rem 1rem; margin: .5rem 0 0; }
+    .words dt { font-style: italic; font-weight: 600; overflow-wrap: anywhere; }
+    .words dd { margin: 0 0 .5rem; overflow-wrap: anywhere; }
+    @media (min-width: 40rem) { .words { grid-template-columns: minmax(8rem, 15rem) 1fr; } .words dd { margin: 0; } }
+    p, li, dd, dt, label, button, h1, h2, h3, pre, summary, legend { overflow-wrap: anywhere; }
+    .meter { color: var(--muted); }
+    .meter strong { color: var(--fg); }
     .answer { font-size: 1.15rem; margin: 0 0 .75rem; }
     .meta { color: var(--muted); margin: .25rem 0; }
     .meta strong { color: var(--fg); }
     details { margin-top: .75rem; }
     pre { white-space: pre-wrap; font-size: .85rem; background: var(--bg); padding: .75rem; border-radius: 8px; border: 1px solid var(--line); }
-    .hint { color: var(--muted); font-size: .95rem; }
+    .hint { color: var(--muted); font-size: .95rem; margin: .3rem 0; }
+    .offline { color: var(--muted); font-size: .9rem; }
     footer { color: var(--muted); font-size: .9rem; padding-top: 2rem; padding-bottom: 2rem; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   </style>
 </head>
 <body>
-  <a class="skip" href="#ask">Skip to the question box</a>
+  <a class="skip" href="#brief">Skip to the assignment brief box</a>
   <header>
     <h1>AccessDesk</h1>
-    <p class="tag">Ask any campus access question by typing or speaking. You get a clear answer, read aloud if you want, and the right person is told.</p>
+    <p class="tag">For students who find assignment briefs hard to read, because of dyslexia, ADHD, a learning disability or English as an additional language. Paste a brief and get the deadline, a checklist of what to do, and a plain-language version you can listen to.</p>
+    <p class="offline" id="offline-note">Works offline once the page has loaded, and nothing you paste leaves your device.</p>
   </header>
   <main id="main">
     <fieldset>
       <legend>Make this page work for you</legend>
       <span class="size" role="group" aria-label="Text size">
-        <button type="button" class="secondary" id="smaller" aria-label="Make text smaller">A&minus;</button>
-        <button type="button" class="secondary" id="bigger" aria-label="Make text bigger">A+</button>
+        <button type="button" class="secondary" id="smaller">A&minus; Smaller text</button>
+        <button type="button" class="secondary" id="bigger">A+ Bigger text</button>
       </span>
       <label class="toggle"><input type="checkbox" id="opt-contrast" /> High contrast</label>
       <label class="toggle"><input type="checkbox" id="opt-readable" /> Easier-to-read text</label>
       <label class="toggle"><input type="checkbox" id="opt-plain" /> Plain-language answers</label>
-      <label class="toggle"><input type="checkbox" id="opt-speak" /> Read answers aloud</label>
+      <label class="toggle"><input type="checkbox" id="opt-speak" /> Read results aloud</label>
     </fieldset>
 
-    <form id="ask" onsubmit="return false">
-      <label class="big" for="q">Your question</label>
-      <textarea id="q" name="question" aria-describedby="q-hint" placeholder="For example: Is there step-free access to the lecture theatre?"></textarea>
-      <p class="hint" id="q-hint">Press Enter to send. Shift+Enter makes a new line.</p>
-      <div class="row">
-        <button type="submit" id="go">Get answer</button>
-        <button type="button" class="secondary" id="mic" hidden aria-pressed="false">🎤 Speak your question</button>
-        <button type="button" class="secondary" id="replay" hidden>🔊 Read answer again</button>
+    <section aria-labelledby="brief-heading">
+      <h2 id="brief-heading">1. Understand an assignment brief</h2>
+      <form id="brief-form" onsubmit="return false">
+        <label class="big" for="brief">Paste your assignment brief</label>
+        <textarea id="brief" aria-describedby="brief-hint"></textarea>
+        <p class="hint" id="brief-hint">Copy the brief from your module page and paste it here. Use made-up or public text if you are just trying it.</p>
+        <div class="row">
+          <button type="submit" id="simplify">Make it clear</button>
+          <button type="button" class="secondary" id="sample">Use an example brief</button>
+          <button type="button" class="secondary" id="listen" hidden>🔊 Listen to the plain version</button>
+        </div>
+      </form>
+      <div id="brief-out" class="card" role="region" aria-labelledby="brief-out-heading" tabindex="-1" hidden>
+        <h3 id="brief-out-heading">Key facts</h3>
+        <dl class="facts" id="facts"></dl>
+        <h3>What you need to do</h3>
+        <p class="hint">Tick each step when it is done. Your ticks are not saved.</p>
+        <ol class="steps" id="steps"></ol>
+        <div id="warn-wrap" hidden>
+          <h3>Watch out</h3>
+          <div class="warn" id="warnings"></div>
+        </div>
+        <h3>Plain-language version</h3>
+        <div class="plain" id="plain"></div>
+        <details id="words-wrap">
+          <summary>Words to know (what each academic phrase means)</summary>
+          <dl class="words" id="words"></dl>
+        </details>
+        <p class="meter" id="meter"></p>
       </div>
-    </form>
+      <p id="brief-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
 
-    <h2 id="try-heading" style="font-size:1.05rem">Try a question</h2>
-    <ul class="chips" aria-labelledby="try-heading">
-      <li><button type="button">I'm a wheelchair user. Is there step-free access to the talk?</button></li>
-      <li><button type="button">Can I get extra time in exams for dyslexia?</button></li>
-      <li><button type="button">Can you book a BSL interpreter for the workshop?</button></li>
-      <li><button type="button">Events get too loud and busy for me. Is there a quiet room?</button></li>
-      <li><button type="button">Can I get the handbook in large print?</button></li>
-    </ul>
+    <section aria-labelledby="ask-heading">
+      <h2 id="ask-heading">2. Ask an access question</h2>
+      <form id="ask" onsubmit="return false">
+        <label class="big" for="q">Your question</label>
+        <textarea id="q" name="question" aria-describedby="q-hint" placeholder="For example: Can lectures be recorded?"></textarea>
+        <p class="hint" id="q-hint">Press Enter to send. Shift+Enter makes a new line.</p>
+        <div class="row">
+          <button type="submit" id="go">Get answer</button>
+          <button type="button" class="secondary" id="mic" hidden aria-pressed="false">🎤 Speak your question</button>
+          <button type="button" class="secondary" id="replay" hidden>🔊 Read answer again</button>
+        </div>
+      </form>
 
-    <section class="card" aria-labelledby="result-heading">
-      <h2 id="result-heading" tabindex="-1">Answer</h2>
-      <div id="result" role="status" aria-live="polite">
-        <p class="answer">Your answer will appear here.</p>
+      <h3 id="try-heading">Try a question</h3>
+      <ul class="chips" aria-labelledby="try-heading">
+        <li><button type="button">My lecturer talks too fast and I can't keep up</button></li>
+        <li><button type="button">Can I get extra time in exams for dyslexia?</button></li>
+        <li><button type="button">English is not my first language and I don't understand the assignment</button></li>
+        <li><button type="button">My internet is bad at home, can I still do the course?</button></li>
+        <li><button type="button">I'm a wheelchair user. Is there step-free access to the lecture theatre?</button></li>
+      </ul>
+
+      <div class="card">
+        <h3 id="result-heading">Answer</h3>
+        <div id="result" role="status" aria-live="polite">
+          <p class="answer">Your answer will appear here.</p>
+        </div>
+        <details>
+          <summary>Show technical details (JSON)</summary>
+          <pre id="json">{}</pre>
+        </details>
       </div>
-      <details>
-        <summary>Show technical details (JSON)</summary>
-        <pre id="json">{}</pre>
-      </details>
     </section>
   </main>
   <footer>
-    <p>Built for Hack4Service: AccessHack. Answers are a demo corpus for a student society; the routing would hand real requests to the named team. Works by keyboard alone and at 200% text size. Code: <a href="https://github.com/shahaman098/hack4service-campus-faq-2026">GitHub</a>.</p>
+    <p>Built for AccessED Hacks. The access answers are a synthetic demo corpus for one university, not real policy; the brief simplifier works on any text. Limits and test results are in the <a href="https://github.com/shahaman098/accessdesk#limitations">README</a>. Source: <a href="https://github.com/shahaman098/accessdesk">GitHub</a>.</p>
   </footer>
 
   <script src="router.js"></script>
+  <script src="brief.js"></script>
   <script>
   (function () {
     "use strict";
@@ -116,6 +178,9 @@
       disability_services: "Disability and Neurodiversity Services",
       estates_access_team: "Estates access team",
       events_access_coordinator: "Events access coordinator",
+      module_leader: "Your module leader",
+      academic_english_team: "Academic English team",
+      library_it_desk: "Library and IT desk",
       committee_inbox: "Society committee",
       membership_bot: "Membership desk",
       events_team: "Events team",
@@ -124,8 +189,9 @@
     };
     const $ = (id) => document.getElementById(id);
     const store = window.localStorage;
-    let faq = null, last = null, scale = parseFloat(store.getItem("ad-scale") || "1");
+    let faq = null, last = null, lastBrief = null, scale = parseFloat(store.getItem("ad-scale") || "1");
 
+    // ---- display settings
     function applyScale() {
       scale = Math.min(2, Math.max(0.85, scale));
       document.documentElement.style.setProperty("--scale", scale);
@@ -134,7 +200,6 @@
     $("bigger").onclick = () => { scale += 0.15; applyScale(); };
     $("smaller").onclick = () => { scale -= 0.15; applyScale(); };
     applyScale();
-
     [["opt-contrast", "contrast"], ["opt-readable", "readable"]].forEach(([id, cls]) => {
       const box = $(id);
       box.checked = store.getItem(id) === "1";
@@ -144,15 +209,8 @@
     ["opt-plain", "opt-speak"].forEach((id) => {
       const box = $(id);
       box.checked = store.getItem(id) === "1";
-      box.onchange = () => { store.setItem(id, box.checked ? "1" : "0"); if (last) render(last); };
+      box.onchange = () => { store.setItem(id, box.checked ? "1" : "0"); if (last) render(last, false); };
     });
-
-    async function loadFaq() {
-      if (faq) return faq;
-      const res = await fetch("faq.json");
-      faq = await res.json();
-      return faq;
-    }
 
     function speak(text) {
       if (!("speechSynthesis" in window)) return;
@@ -161,28 +219,73 @@
       u.lang = "en-GB"; u.rate = 0.95;
       window.speechSynthesis.speak(u);
     }
+    function el(tag, text, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
 
-    function render(r) {
-      const plain = $("opt-plain").checked;
-      const text = plain ? r.plain : r.answer;
-      const box = $("result");
-      box.innerHTML = "";
-      const p = document.createElement("p"); p.className = "answer"; p.textContent = text; box.appendChild(p);
-      const topic = document.createElement("p"); topic.className = "meta";
-      topic.innerHTML = "<strong>Topic:</strong> "; topic.append(r.label); box.appendChild(topic);
-      const sent = document.createElement("p"); sent.className = "meta";
-      sent.innerHTML = "<strong>Passed to:</strong> "; sent.append(ROUTE_NAMES[r.route_to] || r.route_to); box.appendChild(sent);
+    // ---- 1. brief simplifier
+    function showBrief(r) {
+      const facts = $("facts"); facts.innerHTML = "";
+      [["Deadline", r.facts.deadline], ["Length", r.facts.length], ["Worth", r.facts.weight]].forEach(([k, v]) => {
+        const d = el("div"); d.append(el("dt", k), el("dd", v || "Not found, check the brief")); facts.appendChild(d);
+      });
+      const steps = $("steps"); steps.innerHTML = "";
+      (r.steps.length ? r.steps : ["No clear tasks found. Read the plain version below."]).forEach((s, i) => {
+        const li = el("li"); const lab = el("label"); const box = document.createElement("input");
+        box.type = "checkbox"; box.id = "step-" + i; lab.htmlFor = box.id;
+        lab.append(box, el("span", (i + 1) + ". " + s)); li.appendChild(lab); steps.appendChild(li);
+      });
+      $("warn-wrap").hidden = !r.warnings.length;
+      $("warnings").innerHTML = ""; r.warnings.forEach((w) => $("warnings").appendChild(el("p", w)));
+      $("plain").innerHTML = ""; r.plain.forEach((p) => $("plain").appendChild(el("p", p)));
+      const words = $("words"); words.innerHTML = "";
+      r.words.forEach((w) => words.append(el("dt", w.term), el("dd", w.meaning)));
+      $("words-wrap").hidden = !r.words.length;
+      $("meter").innerHTML = "";
+      const m = $("meter");
+      m.append("Reading ease (0 to 100, higher is easier): ");
+      m.append(el("strong", r.before.ease + " (" + r.before.label + ")"), " before, ",
+               el("strong", r.after.ease + " (" + r.after.label + ")"), " after. Long words: " +
+               r.before.longWordShare + "% before, " + r.after.longWordShare + "% after.");
+      $("brief-out").hidden = false;
+      $("listen").hidden = !("speechSynthesis" in window);
+      $("brief-status").textContent = "Done. Found " + r.steps.length + " steps" +
+        (r.facts.deadline ? ", deadline " + r.facts.deadline : "") + ".";
+      $("brief-out").focus();
+      if ($("opt-speak").checked) speak(briefSpeech(r));
+    }
+    function briefSpeech(r) {
+      const f = r.facts;
+      return [f.deadline ? "Deadline: " + f.deadline + "." : "", f.length ? "Length: " + f.length + "." : "",
+              "What you need to do."].concat(r.steps).concat(r.warnings.length ? ["Watch out."].concat(r.warnings) : []).join(" ");
+    }
+    $("brief-form").addEventListener("submit", () => {
+      const text = $("brief").value.trim();
+      if (!text) { $("brief-status").textContent = "Paste a brief first, or press Use an example brief."; return; }
+      lastBrief = window.AccessDeskBrief.simplifyBrief(text);
+      showBrief(lastBrief);
+    });
+    $("sample").onclick = () => { $("brief").value = window.AccessDeskBrief.SAMPLE; $("brief").focus(); };
+    $("listen").onclick = () => { if (lastBrief) speak(briefSpeech(lastBrief) + " Full plain version. " + lastBrief.plain.join(" ")); };
+
+    // ---- 2. access questions
+    async function loadFaq() {
+      if (faq) return faq;
+      faq = await (await fetch("faq.json")).json();
+      return faq;
+    }
+    function render(r, allowSpeak = true) {
+      const text = $("opt-plain").checked ? r.plain : r.answer;
+      const box = $("result"); box.innerHTML = "";
+      box.appendChild(el("p", text, "answer"));
+      const topic = el("p", null, "meta"); topic.append(el("strong", "Topic: "), r.label); box.appendChild(topic);
+      const sent = el("p", null, "meta"); sent.append(el("strong", "Passed to: "), ROUTE_NAMES[r.route_to] || r.route_to); box.appendChild(sent);
       $("json").textContent = JSON.stringify(r, null, 2);
       $("replay").hidden = !("speechSynthesis" in window);
-      if ($("opt-speak").checked) speak(text);
+      if (allowSpeak && $("opt-speak").checked) speak(text);
     }
-
     async function ask(question) {
-      const data = await loadFaq();
-      last = window.AccessDeskRouter.routeQuestion(question, data);
+      last = window.AccessDeskRouter.routeQuestion(question, await loadFaq());
       render(last);
     }
-
     $("ask").addEventListener("submit", () => ask($("q").value));
     $("q").addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask($("q").value); }
@@ -202,6 +305,11 @@
         if (mic.getAttribute("aria-pressed") === "true") { rec.stop(); return; }
         mic.setAttribute("aria-pressed", "true"); mic.textContent = "⏹ Stop listening"; rec.start();
       };
+    }
+
+    // ---- offline support
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("sw.js").catch(() => { $("offline-note").textContent = "Nothing you paste leaves your device."; });
     }
   })();
   </script>

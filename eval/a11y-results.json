@@ -1,0 +1,39 @@
+{
+ "default, empty": {
+  "violations": [],
+  "passes": 43
+ },
+ "default, results shown": {
+  "violations": [],
+  "passes": 46
+ },
+ "high contrast, results shown": {
+  "violations": [],
+  "passes": 46
+ },
+ "easier-to-read, results shown": {
+  "violations": [],
+  "passes": 46
+ },
+ "200% text, 1280px: horizontal scroll": false,
+ "200% text, 375px: horizontal scroll": false,
+ "100% text, 375px: horizontal scroll": false,
+ "keyboard tab order": [
+  "A:Skip to the assignment brief b",
+  "smaller:A\u2212 Smaller text",
+  "bigger:A+ Bigger text",
+  "opt-contrast:on",
+  "opt-readable:on",
+  "opt-plain:on",
+  "opt-speak:on",
+  "brief:",
+  "simplify:Make it clear",
+  "sample:Use an example brief",
+  "q:",
+  "go:Get answer",
+  "mic:\ud83c\udfa4 Speak your question",
+  "BUTTON:My lecturer talks too fast and"
+ ],
+ "offline after first load: brief works": "Done. Found 6 steps, deadline 2pm on Friday 15 January 2027.",
+ "offline: access question works": "Students can borrow a laptop or a mobile data dongle from the library for the te"
+}
