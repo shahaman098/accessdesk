@@ -332,3 +332,43 @@ def test_whole_length_beats_a_part_and_slides_count() -> None:
     assert simplify("Write three entries of 800 words each, so 2,400 in total.")["facts"]["length"] == "2,400 words in total"
     assert simplify("Prepare a digital presentation of no more than 12 slides.")["facts"]["length"] == "12 slides"
     assert simplify("Anything over the limit by more than 10% won't be read.")["warnings"]
+
+
+BIO = (
+    "BIO2207 Molecular Ecology - Practical Write-up 3\n\n"
+    "This coursework constitutes 25% of the overall module assessment. Students are required to produce a "
+    "scientific report (maximum 1,800 words, excluding figure legends and the reference list) analysing the "
+    "microsatellite dataset provided on Brightspace.\n\n"
+    "You should first familiarise yourself with the dataset and the accompanying R script. Subsequently, "
+    "estimate observed and expected heterozygosity for each population and test for deviations from "
+    "Hardy-Weinberg equilibrium. The Discussion should interpret your findings in the context of habitat "
+    "fragmentation and propose at least one conservation recommendation.\n\n"
+    "Figures must be produced in R and appropriately labelled. All sources must be cited using the Harvard system.\n\n"
+    "Submit a single PDF to Turnitin by 23:59 on Wednesday 3 February 2027."
+)
+
+
+def test_long_sentence_is_never_split_inside_brackets() -> None:
+    r = simplify(BIO)
+    for s in r["plain"] + r["steps"]:
+        assert s.count("(") == s.count(")"), f"unbalanced brackets: {s!r}"
+
+
+def test_step_after_a_linking_word_is_kept() -> None:
+    steps = " ".join(simplify(BIO)["steps"]).lower()
+    assert "heterozygosity" in steps, "'Then, estimate ...' is the main task"
+
+
+def test_figures_and_sources_rules_are_steps() -> None:
+    steps = " ".join(simplify(BIO)["steps"]).lower()
+    assert "figures must be produced in r" in steps
+    assert "harvard" in steps
+
+
+def test_thesis_requirement_is_a_step() -> None:
+    brief = (
+        "For this assignment, you will compose a 4-5 page close reading of a single poem. Your thesis should "
+        "advance an arguable claim about how the poem's formal features contribute to its meaning. "
+        "The paper is due on Thursday, March 4."
+    )
+    assert any("thesis" in s.lower() for s in simplify(brief)["steps"])

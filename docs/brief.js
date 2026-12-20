@@ -160,7 +160,7 @@
   ].sort((a, b) => b[0].length - a[0].length);
 
   // Verbs that start an instruction ("Write a hypothesis", "List your variables").
-  const VERBS = "make sure|hand in|write|read|include|submit|use|give|show|judge|design|list|record|draw|create|build|plan|choose|test|explain|describe|discuss|compare|present|complete|answer|find|research|prepare|produce|follow|check|suggest|propose|summarise|summarize|identify|outline|reflect|collect|measure|label|calculate|do|look|analyse|analyze|situate|evaluate|assess|critique|explore|investigate|justify|refer|remember|bring|upload|deliver|contribute|maintain|keep|state|define|apply|cite|attach|advise|don't forget to|do not forget to|remember to|please|derive|plot|pick|select|sketch|annotate|engage|work|consider|address|question|speak|photograph|implement|measure|place|prove|solve|deduce|compute";
+  const VERBS = "make sure|hand in|write|read|include|submit|use|give|show|judge|design|list|record|draw|create|build|plan|choose|test|explain|describe|discuss|compare|present|complete|answer|find|research|prepare|produce|follow|check|suggest|propose|summarise|summarize|identify|outline|reflect|collect|measure|label|calculate|do|look|analyse|analyze|situate|evaluate|assess|critique|explore|investigate|justify|refer|remember|bring|upload|deliver|contribute|maintain|keep|state|define|apply|cite|attach|advise|don't forget to|do not forget to|remember to|please|derive|plot|pick|select|sketch|annotate|engage|work|consider|address|question|speak|photograph|implement|measure|place|prove|solve|deduce|compute|estimate|interpret|examine|demonstrate|perform|conduct|carry out|synthesise|synthesize|review|fit|simulate|model";
   const TASK = new RegExp("\\b(you need to|you should|you must|you will|make sure|give reasons|look closely|structured|" + VERBS + ")\\b", "i");
   // An instruction may open with a short label ("Tasks:") or a framing phrase ("In groups of three,").
   const LEAD_IN = "(?:[^:]{1,40}:\\s*)?(?:[^,]{1,40},\\s*)?";
@@ -193,7 +193,7 @@
   const LENGTH_HINT = /\b(length|limit|maximum|max|no more than|not exceed|exceed|up to|at most|long|word count|between|should be|must be)\b/i;
   const PART_ONLY = /\b(abstract|summary|each|per|bio)\b/i;
   const DUE_HINT_WEAK = /\b(date|by)\b/i;
-  const PART = "report|essay|work|portfolio|assignment|project|presentation|answers?|poster|video|introduction|methods?|methodology|results|discussion|conclusion|analysis|reflection|proposal|submission|paper|dissertation|literature review|code|repository|demo|slides|plan|bibliography|reference list|appendix";
+  const PART = "thesis|argument|figures?|tables?|graphs?|charts?|sources|references|citations|report|essay|work|portfolio|assignment|project|presentation|answers?|poster|video|introduction|methods?|methodology|results|discussion|conclusion|analysis|reflection|proposal|submission|paper|dissertation|literature review|code|repository|demo|slides|plan|bibliography|reference list|appendix";
   const DOC_TASK = new RegExp("^(?:[^,]{1,60},\\s*)?(?:(?:the|your|each|every|all)\\s+)?(?:[\\w-]+\\s+){0,2}(?:" + PART + ")\\s+(?:must|should|needs? to|is required to|are required to)\\s+(?!not\\b|exceed\\b|be\\s+(?:no|under|over|between|at most|less|more|a maximum|approximately|about|around|\\d))", "i");
   const WEIGHT_HINT = /\b(worth|weight|weighting|value|of the module|of your|grade|module mark|counts? for|constitutes|makes up)\b/i;
 
@@ -225,9 +225,23 @@
       if (isBullet && bullets) bullets.add(out.length);
       if (headings && !isBullet && (/:$/.test(p) || (!/[.!?;)]$/.test(p) && p.split(/\s+/).length <= 8 && !/\b(?:19|20)\d{2}\b|\b(?:am|pm)\b/i.test(p)))) headings.add(out.length);
       if (p.split(/\s+/).length > 22) {
-        p.split(/;\s+|,\s+(?=and\b|unless\b|including\b|excluding\b|but\b)/).forEach((x) => x.trim() && out.push(x.trim()));
+        splitOutside(p, /;\s+|,\s+(?=and\b|unless\b|including\b|excluding\b|but\b)/g).forEach((x) => x.trim() && out.push(x.trim()));
       } else out.push(p);
     }
+    return out;
+  }
+
+  // Split at `re`, but never inside brackets: "(maximum 1,800 words, excluding references)" stays whole.
+  function splitOutside(s, re) {
+    const out = [];
+    let start = 0;
+    for (const m of s.matchAll(re)) {
+      const before = s.slice(0, m.index);
+      if ((before.match(/\(/g) || []).length > (before.match(/\)/g) || []).length) continue;
+      out.push(s.slice(start, m.index));
+      start = m.index + m[0].length;
+    }
+    out.push(s.slice(start));
     return out;
   }
 
@@ -239,7 +253,7 @@
   const AND_SPLIT = new RegExp(",\\s+(?=using\\b|not counting\\b)|\\s+and\\s+(?=give\\b|show\\b|use\\b|read\\b|write\\b|include\\b)|\\s+and\\s+to\\s+(?=(?:" + VERBS + ")\\b)", "i");
   function splitLong(s) {
     if (s.split(/\s+/).length <= 18) return [s];
-    const parts = s.split(AND_SPLIT);
+    const parts = splitOutside(s, new RegExp(AND_SPLIT.source, "gi"));
     return parts.map((x, i) => {
       x = x.trim().replace(/[,;]$/, "");
       if (i > 0) for (const [re, rep] of LEADS) x = x.replace(re, rep);
