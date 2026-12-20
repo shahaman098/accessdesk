@@ -503,6 +503,11 @@
   function hash(t) { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
   const POOL = Array.from(new Set(GLOSSARY.map(([hard, easy]) => plainMeaning(hard, easy))))
     .filter((x) => x.split(" ").length >= 2 && !/^you\b/i.test(x));
+  // Meanings that would read as a second right answer ("pros and cons" for "judge the
+  // strengths and weaknesses of") are never offered as wrong choices.
+  const KIN = [/\b(?:strength|weakness|pros|cons|advantage|disadvantage|judge|assess|evaluat|critic|merit)/i,
+    /\b(?:read|look at|study|go through|get to know)\b/i, /\b(?:published|research|journal|article|book|source)/i];
+  const akin = (a, b) => KIN.some((re) => re.test(a) && re.test(b));
   function practice(words, max = 4) {
     const items = words
       .map((w) => ({ term: w.term, meaning: plainMeaning(w.term, w.meaning) }))
@@ -526,7 +531,7 @@
       for (let k = 0; wrong.length < 2 && k < cands.length; k++) {
         const cand = cands[k];
         const close = (x, y) => same(x, y) || (" " + x + " ").toLowerCase().includes(" " + y.toLowerCase() + " ") || (" " + y + " ").toLowerCase().includes(" " + x.toLowerCase() + " ");
-        if (!close(cand, w.meaning) && !wrong.some((x) => close(x, cand)) && !cand.toLowerCase().includes(w.term)) wrong.push(cand);
+        if (!close(cand, w.meaning) && !akin(cand, w.meaning) && !wrong.some((x) => close(x, cand)) && !cand.toLowerCase().includes(w.term)) wrong.push(cand);
       }
       const at = hash(w.term + "*") % 3;
       const options = wrong.slice();

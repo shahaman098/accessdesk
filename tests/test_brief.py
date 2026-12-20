@@ -372,3 +372,10 @@ def test_thesis_requirement_is_a_step() -> None:
         "The paper is due on Thursday, March 4."
     )
     assert any("thesis" in s.lower() for s in simplify(brief)["steps"])
+
+
+def test_practice_wrong_choices_never_mean_the_same() -> None:
+    q = {p["term"]: p for p in simplify()["practice"]}
+    ce = q["critically evaluate"]
+    wrong = [o for i, o in enumerate(ce["options"]) if i != ce["answer"]]
+    assert "pros and cons" not in wrong, "'pros and cons' reads as a second right answer"
