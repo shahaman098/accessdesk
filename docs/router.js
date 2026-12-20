@@ -29,6 +29,11 @@
     const general = faq.find((e) => e.intent === "general");
     const q = normalize(question);
     if (!q) return result(general, 0.2, [], "Please type a question, or press the microphone button and speak.");
+    // Safety first: an urgent phrase ("end it all") answers before any scoring.
+    for (const entry of faq) {
+      const urgent = (entry.urgent || []).filter((kw) => matches(q, kw));
+      if (urgent.length) return result(entry, 0.95, urgent);
+    }
     let best = [0, null, []];
     for (const entry of faq) {
       if (entry.intent === "general") continue;

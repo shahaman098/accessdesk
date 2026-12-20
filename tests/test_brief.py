@@ -175,5 +175,160 @@ def test_glossary_runs_once_and_abbreviations_split_correctly() -> None:
                  "Hand in by 10am Thurs. 11th Feb. Late work won't be marked.")
     assert r["plain"][0].count("checked by other experts") == 1
     assert "code of do" not in " ".join(r["plain"])
+    swapped = simplify("Critically examine an appropriate theoretical framework.")
+    assert "a suitable" in swapped["plain"][0] and "an suitable" not in swapped["plain"][0]
     assert "Hand in by 10am Thurs. 11th Feb." in r["steps"]
     assert r["warnings"] == ["Late work won't be marked."]
+
+
+def node(expr: str):
+    script = f"const B=require('./docs/brief.js');console.log(JSON.stringify({expr}));"
+    out = subprocess.run(["node", "-e", script], cwd=ROOT, capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+@pytest.mark.parametrize("phrase,expected", [
+    ("2pm on Friday 15 January 2027", "2027-01-15"),
+    ("12 noon, 4th March 2027", "2027-03-04"),
+    ("April 30, 2027, 23:59", "2027-04-30"),
+    ("23:59 on 04/02/2027", "2027-02-04"),      # UK day/month
+    ("11:59pm EST on 3/15", "2027-03-15"),       # can only be 15 March
+    ("10am Thurs. 11th Feb", "2027-02-11"),      # no year: the next 11 Feb after today
+    ("Friday, December 10th by 5pm", "2027-12-10"),  # already passed this year
+    ("midnight on the Friday of Week 8", None),  # no day named: the learner types it
+    ("31 February 2027", None),
+])
+def test_deadline_becomes_a_calendar_date(phrase, expected) -> None:
+    assert node(f"B.deadlineDate({json.dumps(phrase)}, '2026-12-20')") == expected
+
+
+def test_plan_spreads_steps_and_puts_hand_in_on_the_due_date() -> None:
+    steps = ["Read the rubric.", "Write the plan.", "Draft the essay.", "Hand in your work via the module page."]
+    plan = node(f"B.makePlan({json.dumps(steps)}, '2027-01-01', '2027-01-10')")
+    assert [p["date"] for p in plan] == ["2027-01-01", "2027-01-04", "2027-01-07", "2027-01-10"]
+    assert plan[-1]["step"].startswith("Hand in")
+    same_day = node(f"B.makePlan({json.dumps(steps[:2])}, '2027-01-05', '2027-01-05')")
+    assert {p["date"] for p in same_day} == {"2027-01-05"} and "hand it in" in same_day[-1]["step"]
+    assert node("B.makePlan(['Write it.'], '2027-01-05', '2027-01-01')") == []
+
+
+def test_plan_calendar_file_is_valid_ics() -> None:
+    ics = node("B.planToICS(B.makePlan(['Read the very long marking guide, which explains how marks are given, before starting.'], '2027-01-01', '2027-01-03'))")
+    lines = ics.split("\r\n")
+    assert lines[0] == "BEGIN:VCALENDAR" and lines[-2] == "END:VCALENDAR"
+    assert ics.count("BEGIN:VEVENT") == 2 and "DTSTART;VALUE=DATE:20270103" in ics
+    assert all(len(line) <= 75 for line in lines)
+    assert "\\," in ics  # commas escaped
+
+
+def test_words_it_could_not_explain_are_listed() -> None:
+    r = simplify("Map your evidence to the NMC Code in your PAD and the relevant proficiencies. "
+                 "Read chapter 3 of PSY 101 before Friday 5 March 2027.")
+    assert r["check"] == ["NMC", "PAD", "proficiencies"]
+    assert r["dueDate"] == "2027-03-05"
+
+
+def test_plan_puts_before_steps_first() -> None:
+    steps = ["Write the essay.", "Before starting, read the marking guide."]
+    plan = node(f"B.makePlan({json.dumps(steps)}, '2027-01-01', '2027-01-05')")
+    assert plan[0]["step"].startswith("Before")
+
+
+NUMBERED = """CS 2110 Programming Assignment 4
+Due: Tuesday 2/9 at 11:59 PM (Eastern).
+
+What you need to do
+1. Accept the GitHub Classroom invite and clone your repo.
+2. Implement the Queue class so that all provided tests pass.
+3. Tag your final commit as v1.0 and push the tag.
+
+This assignment is worth 8% of your final grade. Submissions that do not compile receive a 0."""
+
+
+def test_numbered_list_items_stay_whole_and_headings_are_not_steps() -> None:
+    r = simplify(NUMBERED)
+    assert r["steps"][0] == "Accept the GitHub Classroom invite and clone your repo."
+    assert len(r["steps"]) == 3 and not any("What you need to do" in s for s in r["steps"])
+    assert "1." not in r["plain"]
+    assert r["facts"]["deadline"] == "Tuesday 2/9 at 11:59 PM" and r["dueDate"] == "2027-02-09"  # Tuesday settles 2/9
+    assert any("receive a 0" in w for w in r["warnings"])
+
+
+def test_tolerance_is_not_the_weighting_and_minutes_are_a_length() -> None:
+    r = simplify("Length: 3,000 words (±10%).\nValue: one third of the overall module grade.\n"
+                 "Upload your report by 4pm on Thursday 25th February.")
+    assert r["facts"]["weight"] == "33% (third)"
+    v = simplify("Final cut: 3 to 4 minutes including titles. Weighting: 60% of the unit. Deadline: 17:00, 12/03/2027.")
+    assert v["facts"]["length"] == "3 to 4 minutes" and v["dueDate"] == "2027-03-12"
+
+
+def test_exam_date_beats_sign_up_date() -> None:
+    r = simplify("Date: Thursday, March 4, 2027, in your time slot.\nSign up for a slot by Monday, March 1.")
+    assert r["facts"]["deadline"] == "Thursday, March 4, 2027"
+
+
+def test_investigation_is_a_task_word_not_a_penalty() -> None:
+    r = simplify("A-level Geography: Independent Investigation (NEA)\n\n"
+                 "The independent investigation is worth 20% of your A level.\n"
+                 "Deadline for the completed investigation: 15/01/2027.")
+    assert r["facts"]["weight"] == "20%" and r["warnings"] == []
+    assert r["dueDate"] == "2027-01-15"
+
+
+def test_module_code_title_is_not_a_step() -> None:
+    r = simplify("PSYC 3150: Research Methods in Psychology\n\n"
+                 "Prepare a full APA-style empirical report of the group experiment.")
+    assert r["steps"] == ["Prepare a full APA-style empirical report of the group experiment."]
+
+
+def test_calendar_files_never_share_event_ids() -> None:
+    a = node("B.planToICS(B.makePlan(['Write the essay.'], '2027-01-01', '2027-01-03'))")
+    b = node("B.planToICS(B.makePlan(['Build the poster.'], '2027-01-01', '2027-01-09'))")
+    uids = lambda ics: {line for line in ics.split("\r\n") if line.startswith("UID:")}
+    assert uids(a) and not uids(a) & uids(b)
+    assert all(line.endswith("Z") for line in a.split("\r\n") if line.startswith("DTSTAMP:"))
+
+
+def test_penalty_wording_stays_grammatical_and_keeps_time_zone() -> None:
+    r = simplify("Work exceeding the word limit will be penalised in line with Faculty regulations.")
+    assert "will lose marks" in r["plain"][0] and r["warnings"]
+    r = simplify("Due: Thursday 4/8 at 5:00 PM PT. Submit the poster on Canvas.")
+    assert r["facts"]["deadline"].endswith("PT") and r["dueDate"] == "2027-04-08"
+
+
+def test_a_deadline_that_just_passed_is_not_moved_a_year_ahead() -> None:
+    assert node("B.deadlineDate('5pm on 18 December', '2026-12-20')") == "2026-12-18"
+    assert node("B.deadlineDate('5pm on 18 October', '2026-12-20')") == "2027-10-18"
+
+
+def test_practise_the_words_has_one_right_answer_from_the_glossary() -> None:
+    r = simplify()
+    assert 1 <= len(r["practice"]) <= 4
+    meanings = {w["meaning"] for w in r["words"]}
+    for q in r["practice"]:
+        assert len(q["options"]) == 3 and len(set(q["options"])) == 3
+        assert q["options"][q["answer"]] == q["meaning"]
+        assert any(q["meaning"] in m for m in meanings)
+    assert simplify()["practice"] == r["practice"]  # same brief, same questions
+    assert simplify("Hand in your poster on Friday.")["practice"] == []
+
+
+def test_dense_brief_becomes_separate_steps_and_parts_of_the_work_count() -> None:
+    law = simplify(
+        'Candidates are required to write an essay addressing the following proposition: "Courts should not make law." '
+        "It is incumbent upon candidates to engage critically with at least two jurisdictions and to situate their argument "
+        "within the relevant scholarly discourse, having due regard to the referencing conventions. "
+        "The essay must be submitted via the VLE by 12:00 on 3 May 2027.")
+    assert "You must engage critically with at least two jurisdictions." in law["steps"]
+    assert any(s.startswith("Situate your argument within what other scholars have written") for s in law["steps"])
+    assert any(s.startswith("Submit the essay via the VLE") for s in law["steps"])
+    report = simplify("The Introduction should review at least six sources. Results must report effect sizes. "
+                      "After the demo, each member must submit a peer review form. The report should not exceed 3,000 words.")
+    assert len(report["steps"]) == 3 and not any("exceed" in s for s in report["steps"])
+
+
+def test_whole_length_beats_a_part_and_slides_count() -> None:
+    assert simplify("Abstract (150 words max). Length: no more than 6 pages.")["facts"]["length"] == "6 pages"
+    assert simplify("Write three entries of 800 words each, so 2,400 in total.")["facts"]["length"] == "2,400 words in total"
+    assert simplify("Prepare a digital presentation of no more than 12 slides.")["facts"]["length"] == "12 slides"
+    assert simplify("Anything over the limit by more than 10% won't be read.")["warnings"]

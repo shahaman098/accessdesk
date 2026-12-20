@@ -1,0 +1,39 @@
+Recorded 2026-12-20T11:23:23Z with Chromium's accessibility tree (headless), keyboard only. Not a real screen reader.
+
+Page title: AccessDesk: make an assignment brief clear
+       Tab -> link "Skip to the assignment brief box"
+     Enter on skip link -> focus: textbox "Paste your assignment brief"
+              live region: Your answer will appear here.
+       Tab -> button "Make it clear"
+       Tab -> button "Use an example brief"
+     Enter on Use an example brief -> focus: textbox "Paste your assignment brief"
+              live region: Your answer will appear here.
+   (focus) -> button "Make it clear"
+     Enter on Make it clear -> focus: region "Key facts"
+              live region: Done. Found 6 steps, deadline 2pm on Friday 15 January 2027. | Your answer will appear here.
+       Tab -> checkbox "1. You need to judge the strengths and weaknesses of the architecture of the case-study sy"
+       Tab -> checkbox "2. Use at least two of the design principles discussed in Weeks 3 to 6."
+       Tab -> checkbox "3. Before starting the report, you should read the marking guide (how marks are given)."
+       Tab -> checkbox "4. Also, you must show you understand the pros and cons that come with the chosen architec"
+       Tab -> checkbox "5. Give reasons for any recommendations using suitable published research (journal article"
+       Tab -> checkbox "6. Hand in your work via the module page by 2pm on Friday 15 January 2027."
+       Tab -> Date "Start on"
+       Tab -> Date "Start on"
+       Tab -> Date "Start on"
+       Tab -> Date "Start on"
+       Tab -> Date "Hand-in date"
+       Tab -> Date "Hand-in date"
+       Tab -> Date "Hand-in date"
+       Tab -> Date "Hand-in date"
+       Tab -> button "Make a plan"
+     Enter on Make a plan -> focus: button "Make a plan"
+              live region: Plan made: 6 steps from Sun 20 Dec to Fri 15 Jan. | Your answer will appear here.
+       Tab -> button "Add to my calendar (.ics file)"
+    Tab... -> textbox "Your question"
+     Enter on question box -> focus: textbox "Your question"
+              live region: Plan made: 6 steps from Sun 20 Dec to Fri 15 Jan. | You can ask for reasonable adjustments (for example extra exam time, rest breaks, coursework extensions, an alternative to an oral presentat
+
+Live regions on the page:
+  practice-status polite
+  brief-status polite
+  result polite

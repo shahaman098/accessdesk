@@ -19,6 +19,9 @@ class FaqEntry:
     answer: str
     plain: str
     route_to: str
+    # Phrases that mean someone may be in danger. If any of them appears, this entry
+    # answers, whatever else the question mentions (exams, lectures, deadlines).
+    urgent: tuple[str, ...] = ()
 
 
 FAQ_ENTRIES: tuple[FaqEntry, ...] = (
@@ -142,7 +145,8 @@ FAQ_ENTRIES: tuple[FaqEntry, ...] = (
         label="Accessible formats",
         keywords=(
             "screen reader", "large print", "braille", "easy read", "format",
-            "blind", "visually impaired", "low vision", "font", "colour", "color",
+            "blind", "visually impaired", "low vision", "partially sighted", "sight loss",
+            "audiobook", "audio version", "audio format", "font", "colour", "color",
         ),
         answer=(
             "Reading lists, slides and handouts can be provided as large print, easy read, "
@@ -232,6 +236,16 @@ FAQ_ENTRIES: tuple[FaqEntry, ...] = (
             "for free on 116 123, any time. You can also contact the wellbeing service."
         ),
         route_to="welfare_officer",
+        urgent=(
+            "suicid", "self-harm", "self harm", "kill myself", "killing myself",
+            "end my life", "ending my life", "end my own life", "take my life", "take my own life",
+            "taking my life", "want to die", "wanna die", "end it all", "ending it all",
+            "alive anymore", "alive any more", "don't want to live", "dont want to live",
+            "do not want to live", "hurt myself", "hurting myself", "harm myself", "overdose",
+            "too many pills", "better off dead", "better off without me", "no reason to live",
+            "nothing to live for", "don't want to be here anymore", "dont want to be here anymore",
+            "if i was gone", "if i were gone",
+        ),
     ),
     FaqEntry(
         intent="welfare",
@@ -271,4 +285,4 @@ FAQ_ENTRIES: tuple[FaqEntry, ...] = (
 
 
 def as_json_records() -> list[dict]:
-    return [{**asdict(e), "keywords": list(e.keywords)} for e in FAQ_ENTRIES]
+    return [{**asdict(e), "keywords": list(e.keywords), "urgent": list(e.urgent)} for e in FAQ_ENTRIES]

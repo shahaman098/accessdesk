@@ -8,6 +8,10 @@ Scoring: each matched keyword adds 1 (plus 0.2 per extra word in a phrase, so
 "accessible toilet" beats "where"). Generic words in WEAK add only 0.4, so a
 question is never routed on "where" or "hall" alone when a real topic word
 is present. Below MIN_SCORE the question goes to the general answer.
+
+Safety first: if a question contains any entry's `urgent` phrase ("end it all",
+"too many pills"), that entry answers before any scoring, so a crisis question
+that also mentions exams or lectures still gets 999 and Samaritans first.
 """
 
 from __future__ import annotations
@@ -70,6 +74,11 @@ def route_question(question: str) -> RouteResult:
     q = _normalize(question or "")
     if not q:
         return _result(general, 0.2, (), "Please type a question, or press the microphone button and speak.")
+
+    for entry in FAQ_ENTRIES:
+        urgent = tuple(kw for kw in entry.urgent if _matches(q, kw))
+        if urgent:
+            return _result(entry, 0.95, urgent)
 
     best: tuple[float, FaqEntry | None, tuple[str, ...]] = (0.0, None, ())
     for entry in FAQ_ENTRIES:

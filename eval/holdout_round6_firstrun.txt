@@ -1,0 +1,65 @@
+2026-12-20T10:33:06Z
+ba7665b2548dcdf6eb03ec65612a52e8ef79bc9c  docs/brief.js
+8f23899bb529f361a4261cd3530eec75305d3055  eval/holdout_briefs_round6.json
+PASS  Sociology theory essay (UK undergraduate): deadline contains ['11', 'March'] got='14:00 on Thursday 11 March 2027'
+PASS  Sociology theory essay (UK undergraduate): length contains ['2,500'] got='2,500 words'
+PASS  Sociology theory essay (UK undergraduate): weight contains ['40'] got='40%'
+PASS  Sociology theory essay (UK undergraduate): plan date want='2027-03-11' got='2027-03-11'
+PASS  Sociology theory essay (UK undergraduate): reading ease 31 -> 43, want easier
+PASS  Sociology theory essay (UK undergraduate): checklist has 5 steps, want >= 4
+PASS  Sociology theory essay (UK undergraduate): watch out mentions 'late' -> ['Late submissions will incur a penalty of 5 marks per working day.', 'Work received more than five working days after the deadline will be awarded a mark of zero.']
+      steps=5 warnings=2 ease 31->43
+PASS  Organic chemistry lab report (US college): deadline contains ['24'] got='02/24/2027 by 11:59 PM'
+FAIL  Organic chemistry lab report (US college): length contains ['6', 'page'] got='150 words'
+PASS  Organic chemistry lab report (US college): weight contains ['15'] got='15%'
+PASS  Organic chemistry lab report (US college): plan date want='2027-02-24' got='2027-02-24'
+PASS  Organic chemistry lab report (US college): checklist has 9 steps, want >= 6
+PASS  Organic chemistry lab report (US college): watch out empty -> []
+      steps=9 warnings=0 ease 58->61
+PASS  Social work case study analysis (UK undergraduate): deadline contains ['29', 'January'] got='12 noon, Friday 29 January'
+PASS  Social work case study analysis (UK undergraduate): length contains ['3,000'] got='3,000 words'
+PASS  Social work case study analysis (UK undergraduate): weight contains ['50'] got='50 per cent'
+PASS  Social work case study analysis (UK undergraduate): plan date want='2027-01-29' got='2027-01-29'
+PASS  Social work case study analysis (UK undergraduate): reading ease 37 -> 40, want easier
+PASS  Social work case study analysis (UK undergraduate): checklist has 4 steps, want >= 4
+PASS  Social work case study analysis (UK undergraduate): watch out mentions '40' -> ['Submissions received after the deadline without an approved extension can get no more than the pass mark of 40%.']
+      steps=4 warnings=1 ease 37->40
+PASS  Architecture design studio interim review (UK): deadline contains ['3', 'February'] got='Wednesday 3 February, 10:00'
+FAIL  Architecture design studio interim review (UK): length contains ['12', 'slide'] got=None
+PASS  Architecture design studio interim review (UK): weight contains [] got=None
+PASS  Architecture design studio interim review (UK): plan date want='2027-02-03' got='2027-02-03'
+FAIL  Architecture design studio interim review (UK): reading ease 44 -> 44, want easier
+PASS  Architecture design studio interim review (UK): checklist has 6 steps, want >= 4
+PASS  Architecture design studio interim review (UK): watch out empty -> []
+      steps=6 warnings=0 ease 44->44
+PASS  A-level Geography independent investigation (UK sixth form): deadline contains ['15'] got='15/01/2027'
+PASS  A-level Geography independent investigation (UK sixth form): length contains ['3,000', '4,000'] got='3,000–4,000 words'
+FAIL  A-level Geography independent investigation (UK sixth form): weight contains ['20'] got=None
+PASS  A-level Geography independent investigation (UK sixth form): plan date want='2027-01-15' got='2027-01-15'
+PASS  A-level Geography independent investigation (UK sixth form): checklist has 8 steps, want >= 5
+FAIL  A-level Geography independent investigation (UK sixth form): watch out empty -> ['A-level Geography: Independent Investigation (NEA).', 'The independent investigation is worth 20% of your A level.', 'Deadline for the completed investigation: 15/01/2027.']
+      steps=8 warnings=3 ease 56->59
+PASS  PGCE lesson plan task (UK postgraduate, no deadline): deadline contains [] got=None
+PASS  PGCE lesson plan task (UK postgraduate, no deadline): length contains [] got=None
+PASS  PGCE lesson plan task (UK postgraduate, no deadline): weight contains [] got=None
+PASS  PGCE lesson plan task (UK postgraduate, no deadline): plan date want=None got=None
+PASS  PGCE lesson plan task (UK postgraduate, no deadline): checklist has 10 steps, want >= 5
+PASS  PGCE lesson plan task (UK postgraduate, no deadline): watch out empty -> []
+      steps=10 warnings=0 ease 67->67
+PASS  Software engineering group project sprint demo (UK undergraduate): deadline contains ['19', 'March'] got='Friday 19 March 2027'
+PASS  Software engineering group project sprint demo (UK undergraduate): length contains ['15', 'minute'] got='15 minutes'
+PASS  Software engineering group project sprint demo (UK undergraduate): weight contains ['35'] got='35%'
+PASS  Software engineering group project sprint demo (UK undergraduate): plan date want='2027-03-19' got='2027-03-19'
+FAIL  Software engineering group project sprint demo (UK undergraduate): checklist has 4 steps, want >= 5
+PASS  Software engineering group project sprint demo (UK undergraduate): watch out mentions 'zero' -> ['Teams that miss their booked slot without good reason will receive zero for this component.']
+      steps=4 warnings=1 ease 72->73
+PASS  Psychology research methods report (US college): deadline contains ['12', 'April'] got='Monday, April 12 at 9 a.m.'
+PASS  Psychology research methods report (US college): length contains ['8', '10', 'page'] got='8-10 pages'
+PASS  Psychology research methods report (US college): weight contains ['fifth'] got='20% (fifth)'
+PASS  Psychology research methods report (US college): plan date want='2027-04-12' got='2027-04-12'
+PASS  Psychology research methods report (US college): reading ease 34 -> 38, want easier
+FAIL  Psychology research methods report (US college): checklist has 2 steps, want >= 5
+PASS  Psychology research methods report (US college): watch out mentions 'late' -> ['Late papers will lose 10% per day, including weekends.']
+      steps=2 warnings=1 ease 34->38
+
+45 of 52 checks passed on 8 unseen briefs (eval/holdout_briefs_round6.json)

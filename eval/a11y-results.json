@@ -3,15 +3,15 @@
   "violations": [],
   "passes": 43
  },
- "default, results shown": {
+ "default, results and plan shown": {
   "violations": [],
   "passes": 46
  },
- "high contrast, results shown": {
+ "high contrast, results and plan shown": {
   "violations": [],
   "passes": 46
  },
- "easier-to-read, results shown": {
+ "easier-to-read, results and plan shown": {
   "violations": [],
   "passes": 46
  },
@@ -34,6 +34,8 @@
   "mic:\ud83c\udfa4 Speak your question",
   "BUTTON:My lecturer talks too fast and"
  ],
+ "keyboard: Tab from hand-in date reaches": "plan-make",
+ "keyboard: Enter makes the plan": "Plan made: 6 steps from Sun 20 Dec to Fri 15 Jan.",
  "offline after first load: brief works": "Done. Found 6 steps, deadline 2pm on Friday 15 January 2027.",
  "offline: access question works": "Students can borrow a laptop or a mobile data dongle from the library for the te"
 }

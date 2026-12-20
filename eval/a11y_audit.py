@@ -17,10 +17,11 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={"width": 1280, "height": 900})
     pg = ctx.new_page(); pg.goto(URL); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_load_state("networkidle")
     run_axe(pg, "default, empty")
-    pg.click("#sample"); pg.click("#simplify"); pg.get_by_role("button", name="My lecturer talks too fast and I can't keep up").click(); pg.wait_for_selector("text=Who can help:")
-    run_axe(pg, "default, results shown")
-    pg.check("#opt-contrast"); run_axe(pg, "high contrast, results shown")
-    pg.uncheck("#opt-contrast"); pg.check("#opt-readable"); run_axe(pg, "easier-to-read, results shown")
+    pg.click("#sample"); pg.click("#simplify"); pg.click("#plan-make"); pg.wait_for_selector("#plan-list li")
+    pg.get_by_role("button", name="My lecturer talks too fast and I can't keep up").click(); pg.wait_for_selector("text=Who can help:")
+    run_axe(pg, "default, results and plan shown")
+    pg.check("#opt-contrast"); run_axe(pg, "high contrast, results and plan shown")
+    pg.uncheck("#opt-contrast"); pg.check("#opt-readable"); run_axe(pg, "easier-to-read, results and plan shown")
     # 200% text: horizontal overflow check at 1280 and 375 wide
     pg.evaluate("document.documentElement.style.setProperty('--scale', 2)")
     report["200% text, 1280px: horizontal scroll"] = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth")
@@ -35,6 +36,14 @@ with sync_playwright() as p:
         pg.keyboard.press("Tab")
         order.append(pg.evaluate("(()=>{const a=document.activeElement; return (a.id||a.tagName)+':'+(a.innerText||a.getAttribute('aria-label')||a.value||'').slice(0,30)})()"))
     report["keyboard tab order"] = order
+    # keyboard only: from the hand-in date field, Tab reaches "Make a plan" and Enter makes the plan
+    pg.click("#sample"); pg.click("#simplify"); pg.focus("#plan-due")
+    for _ in range(4):  # a date box takes a Tab per part (day, month, year) before focus leaves it
+        pg.keyboard.press("Tab")
+        if pg.evaluate("document.activeElement.id") != "plan-due": break
+    report["keyboard: Tab from hand-in date reaches"] = pg.evaluate("document.activeElement.id")
+    pg.keyboard.press("Enter")
+    report["keyboard: Enter makes the plan"] = pg.inner_text("#brief-status")
     # offline: SW cached, then offline reload still renders and simplifies
     pg.wait_for_timeout(1500); pg.reload(); pg.wait_for_load_state("networkidle")
     ctx.set_offline(True); pg.reload()

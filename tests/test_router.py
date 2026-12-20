@@ -41,6 +41,16 @@ CASES = [
 ]
 
 
+# Crisis questions that also name a study topic (found by the 20 Dec review: the topic used to win).
+CRISIS_MIXED = [
+    "I have been having suicidal thoughts since my exam extension was refused",
+    "I'm dyslexic and so stressed about exams I want to end it all",
+    "I can't keep up with lectures and keep thinking about ending my life",
+    "I took too many pills after my deadline",
+    "Nobody on my course would notice if I was gone",
+]
+
+
 @pytest.mark.parametrize("question,intent", CASES)
 def test_routes(question: str, intent: str) -> None:
     assert route_question(question).intent == intent
@@ -66,6 +76,13 @@ def test_crisis_questions_get_urgent_help() -> None:
         r = route_question(q)
         assert r.intent == "mental_health", q
         assert "116 123" in r.answer and "116 123" in r.plain
+
+
+@pytest.mark.parametrize("question", CRISIS_MIXED)
+def test_crisis_words_beat_study_topics(question: str) -> None:
+    r = route_question(question)
+    assert r.intent == "mental_health", r.intent
+    assert r.answer.index("999") < 60  # in the first sentence and "116 123" in r.plain
 
 
 def test_api_plain_language() -> None:
@@ -100,11 +117,11 @@ def test_browser_router_matches_python() -> None:
     script = (
         "const {routeQuestion}=require('./docs/router.js');"
         "const faq=require('./docs/faq.json');"
-        f"const qs={json.dumps([q for q, _ in CASES])};"
+        f"const qs={json.dumps([q for q, _ in CASES] + CRISIS_MIXED)};"
         "console.log(JSON.stringify(qs.map(q=>routeQuestion(q,faq).intent)));"
     )
     out = subprocess.run(["node", "-e", script], cwd=ROOT, capture_output=True, text=True, check=True)
-    assert json.loads(out.stdout) == [route_question(q).intent for q, _ in CASES]
+    assert json.loads(out.stdout) == [route_question(q).intent for q in [q for q, _ in CASES] + CRISIS_MIXED]
 
 
 def test_every_fallback_mentions_emergency_help() -> None:

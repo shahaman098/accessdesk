@@ -58,6 +58,17 @@
     .steps label { display: flex; gap: .6rem; align-items: flex-start; cursor: pointer; }
     .steps input { width: 1.25rem; height: 1.25rem; margin-top: .25rem; flex: none; accent-color: var(--accent); }
     .steps input:checked + span { text-decoration: line-through; color: var(--muted); }
+    .plan-dates label { display: flex; flex-direction: column; gap: .25rem; font-weight: 600; flex: 1 1 11rem; min-width: 0; }
+    .plan-dates input { box-sizing: border-box; width: 100%; min-width: 0; font: inherit; padding: .4rem .5rem; min-height: 2.75rem; border: 2px solid var(--muted); border-radius: 6px; background: var(--card); color: var(--fg); }
+    body.contrast .plan-dates input { color-scheme: dark; }
+    .plan { padding-left: 1.25rem; }
+    .plan li { margin: .3rem 0; }
+    .check { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .check li { border: 1px solid var(--muted); border-radius: 999px; padding: .1rem .7rem; overflow-wrap: anywhere; }
+    .quiz fieldset { display: block; }
+    .quiz label { display: flex; width: 100%; gap: .5rem; align-items: flex-start; padding: .25rem 0; font-weight: 400; }
+    .quiz input { width: 1.25rem; height: 1.25rem; margin-top: .2rem; flex: none; accent-color: var(--accent); }
+    .quiz .feedback { margin: .3rem 0 0; font-weight: 600; }
     .warn { background: var(--warn); border-left: 4px solid var(--warn-line); padding: .5rem .9rem; border-radius: 6px; }
     .plain p { margin: .35rem 0; }
     .words { display: grid; grid-template-columns: 1fr; gap: .15rem 1rem; margin: .5rem 0 0; }
@@ -117,6 +128,19 @@
         <p class="hint">Tick each step when it is done. Your ticks are not saved.</p>
         <ol class="steps" id="steps"></ol>
         <p id="no-steps" hidden>No clear tasks found in this brief. Read the plain-language version below.</p>
+        <div id="plan-wrap" hidden>
+          <h3>Plan my time</h3>
+          <p class="hint" id="plan-hint">Spread the steps over the days before the hand-in date. Check both dates and change them if they are wrong.</p>
+          <div class="row plan-dates">
+            <label>Start on <input type="date" id="plan-start" /></label>
+            <label>Hand-in date <input type="date" id="plan-due" /></label>
+          </div>
+          <div class="row">
+            <button type="button" id="plan-make">Make a plan</button>
+            <button type="button" class="secondary" id="plan-ics" hidden>Add to my calendar (.ics file)</button>
+          </div>
+          <ol class="plan" id="plan-list"></ol>
+        </div>
         <div id="warn-wrap" hidden>
           <h3>Watch out</h3>
           <div class="warn" id="warnings"></div>
@@ -127,6 +151,17 @@
           <summary>Words to know (what each academic phrase means)</summary>
           <dl class="words" id="words"></dl>
         </details>
+        <div id="check-wrap" hidden>
+          <h3>Words to check</h3>
+          <p class="hint">Abbreviations and long words AccessDesk did not change or explain. Look them up, or ask your tutor what they mean here.</p>
+          <ul class="check" id="check"></ul>
+        </div>
+        <div id="practice-wrap" hidden>
+          <h3>Practise the words</h3>
+          <p class="hint">Pick what each phrase means. Learning them makes the next brief easier to read on your own.</p>
+          <div class="quiz" id="practice"></div>
+          <p class="hint" id="practice-status" role="status" aria-live="polite"></p>
+        </div>
         <p class="meter" id="meter"></p>
       </div>
       <p id="brief-status" class="hint" role="status" aria-live="polite"></p>
@@ -187,7 +222,7 @@
     };
     const $ = (id) => document.getElementById(id);
     const store = window.localStorage;
-    let faq = null, last = null, lastBrief = null, scale = parseFloat(store.getItem("ad-scale") || "1");
+    let faq = null, last = null, lastBrief = null, lastPlan = null, scale = parseFloat(store.getItem("ad-scale") || "1");
 
     // ---- display settings
     function applyScale() {
@@ -242,6 +277,20 @@
       const words = $("words"); words.innerHTML = "";
       r.words.forEach((w) => words.append(el("dt", w.term), el("dd", w.meaning)));
       $("words-wrap").hidden = !r.words.length;
+      const check = $("check"); check.innerHTML = "";
+      r.check.forEach((w) => check.appendChild(el("li", w)));
+      $("check-wrap").hidden = !r.check.length;
+      showPractice(r.practice || []);
+      // Plan my time: the dates are pre-filled but always editable, because a deadline can be misread.
+      $("plan-wrap").hidden = !r.steps.length;
+      $("plan-start").value = todayISO();
+      $("plan-due").value = r.dueDate && r.dueDate >= todayISO() ? r.dueDate : "";
+      $("plan-hint").textContent = $("plan-due").value
+        ? "Spread the steps over the days before the hand-in date. Check both dates and change them if they are wrong."
+        : r.dueDate
+          ? "The date in the brief (" + niceDate(r.dueDate) + ") has already passed. Enter the hand-in date you are working to, then make a plan."
+          : "Enter the hand-in date (AccessDesk could not read one from the brief), then make a plan.";
+      $("plan-list").innerHTML = ""; $("plan-ics").hidden = true; lastPlan = null;
       $("meter").innerHTML = "";
       const m = $("meter");
       m.append("Reading ease (0 to 100, higher is easier): ");
@@ -250,11 +299,59 @@
                r.before.longWordShare + "% before, " + r.after.longWordShare + "% after.");
       $("brief-out").hidden = false;
       $("listen").hidden = !("speechSynthesis" in window);
-      $("brief-status").textContent = "Done. Found " + r.steps.length + " steps" +
+      $("brief-status").textContent = "Done. Found " + r.steps.length + (r.steps.length === 1 ? " step" : " steps") +
         (r.facts.deadline ? ", deadline " + r.facts.deadline : "") + ".";
       $("brief-out").focus();
       if ($("opt-speak").checked) speak(briefSpeech(r));
     }
+    function showPractice(items) {
+      const box = $("practice"); box.innerHTML = ""; $("practice-status").textContent = "";
+      $("practice-wrap").hidden = !items.length;
+      const right = new Set();
+      items.forEach((q, i) => {
+        const fs = el("fieldset"); fs.append(el("legend", "What does \u201c" + q.term + "\u201d mean?"));
+        const fb = el("p", "", "feedback");
+        q.options.forEach((opt, j) => {
+          const lab = el("label"); const r = document.createElement("input");
+          r.type = "radio"; r.name = "practice-" + i; r.value = String(j);
+          r.addEventListener("change", () => {
+            const ok = j === q.answer;
+            if (ok) right.add(i); else right.delete(i);
+            fb.textContent = ok ? "Right." : "Not quite: it means \u201c" + q.meaning + "\u201d.";
+            $("practice-status").textContent = (ok ? "Right: \u201c" + q.term + "\u201d means \u201c" + q.meaning + "\u201d. "
+              : "Not quite. \u201c" + q.term + "\u201d means \u201c" + q.meaning + "\u201d. ") + right.size + " of " + items.length + " right.";
+          });
+          lab.append(r, el("span", opt)); fs.append(lab);
+        });
+        fs.append(fb); box.append(fs);
+      });
+    }
+    function todayISO() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function niceDate(iso) {
+      return new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    }
+    $("plan-make").onclick = () => {
+      const start = $("plan-start").value, due = $("plan-due").value;
+      if (!lastBrief) return;
+      if (!start || !due) { $("brief-status").textContent = "Enter both dates first."; (start ? $("plan-due") : $("plan-start")).focus(); return; }
+      if (due < start) { $("brief-status").textContent = "The hand-in date is before the start date. Check the dates."; $("plan-due").focus(); return; }
+      lastPlan = window.AccessDeskBrief.makePlan(lastBrief.steps, start, due);
+      const list = $("plan-list"); list.innerHTML = "";
+      lastPlan.forEach((p) => { const li = el("li"); li.append(el("strong", niceDate(p.date) + ": "), p.step); list.appendChild(li); });
+      $("plan-ics").hidden = false;
+      $("brief-status").textContent = "Plan made: " + lastPlan.length + " steps from " + niceDate(start) + " to " + niceDate(due) + ".";
+      if ($("opt-speak").checked) speak(lastPlan.map((p) => niceDate(p.date) + ". " + p.step).join(" "));
+    };
+    $("plan-ics").onclick = () => {
+      if (!lastPlan) return;
+      const url = URL.createObjectURL(new Blob([window.AccessDeskBrief.planToICS(lastPlan)], { type: "text/calendar" }));
+      const a = document.createElement("a"); a.href = url; a.download = "assignment-plan.ics";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      $("brief-status").textContent = "Calendar file saved: assignment-plan.ics. Open it to add the steps to your calendar.";
+    };
     function briefSpeech(r) {
       const f = r.facts;
       return [f.deadline ? "Deadline: " + f.deadline + "." : "", f.length ? "Length: " + f.length + "." : "",

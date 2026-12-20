@@ -1,0 +1,157 @@
+[
+  {
+    "name": "Sociology theory essay (UK undergraduate)",
+    "text": "SOC2104 Contemporary Social Theory\nAssessment 2: Essay\n\nWeighting: 40% of the module mark\nWord limit: 2,500 words (excluding bibliography)\n\nQuestion: \"Reflexive modernisation has fundamentally reconfigured the relationship between individual agency and social structure.\" Critically evaluate this claim with reference to at least two theorists studied on the module (e.g. Giddens, Beck, Bauman).\n\nYour essay should:\n- articulate a clear, sustained argument in response to the question;\n- engage critically with relevant primary texts and secondary literature;\n- draw on contemporary empirical examples to substantiate your analysis;\n- adhere to Harvard referencing conventions throughout.\n\nSubmission: via Turnitin on Brightspace by 14:00 on Thursday 11 March 2027.\n\nLate submissions will incur a penalty of 5 marks per working day; work received more than five working days after the deadline will be awarded a mark of zero.",
+    "expect_contains": {
+      "deadline": [
+        "11",
+        "March"
+      ],
+      "length": [
+        "2,500"
+      ],
+      "weight": [
+        "40"
+      ]
+    },
+    "expect_due_date": "2027-03-11",
+    "expect_min_steps": 4,
+    "expect_warning": "late",
+    "expect_easier": true
+  },
+  {
+    "name": "Organic chemistry lab report (US college)",
+    "text": "CHEM 2210L – Organic Chemistry Lab I\nLab Report 4: Synthesis of Aspirin (Acetylsalicylic Acid)\n\nWrite a formal lab report on the aspirin synthesis you performed in Week 9. Your report must include:\n\n1. Title page with your name, lab partner, and section number\n2. Abstract (150 words max)\n3. Introduction and reaction mechanism\n4. Experimental procedure (past tense, passive voice)\n5. Results: percent yield calculation and melting point data\n6. Discussion of purity, including your FeCl3 test result\n7. References in ACS style\n\nLength: no more than 6 pages, double-spaced, not counting the title page and appendices.\nAttach scanned copies of your notebook pages as an appendix.\n\nThis report counts for 15% of your final course grade.\n\nDue 02/24/2027 by 11:59 PM, uploaded to Canvas as a single PDF.",
+    "expect_contains": {
+      "deadline": [
+        "24"
+      ],
+      "length": [
+        "6",
+        "page"
+      ],
+      "weight": [
+        "15"
+      ]
+    },
+    "expect_due_date": "2027-02-24",
+    "expect_min_steps": 6,
+    "expect_warning": null,
+    "expect_easier": false
+  },
+  {
+    "name": "Social work case study analysis (UK undergraduate)",
+    "text": "SWK5003 Assessment, Planning and Intervention\nSummative Assessment: Case Study Analysis\n\nTask\nDrawing upon the case study of the Hussain family (available on the module Moodle page), produce a critical analysis of the assessment and intervention process. You should:\n\na) identify and appraise the presenting needs and risks, with explicit reference to the Children Act 1989 and Working Together to Safeguard Children (2023);\nb) critically examine an appropriate theoretical framework informing your intervention;\nc) evaluate the implications of anti-oppressive practice for your proposed plan;\nd) reflect upon the ethical dilemmas arising, with reference to the BASW Code of Ethics.\n\nWord count: 3,000 words (+/- 10%)\nWeighting: 50 per cent of the overall module mark\nDeadline: 12 noon, Friday 29 January\n\nSubmissions received after the deadline without an approved extension will be capped at the pass mark of 40%.",
+    "expect_contains": {
+      "deadline": [
+        "29",
+        "January"
+      ],
+      "length": [
+        "3,000"
+      ],
+      "weight": [
+        "50"
+      ]
+    },
+    "expect_due_date": "2027-01-29",
+    "expect_min_steps": 4,
+    "expect_warning": "40",
+    "expect_easier": true
+  },
+  {
+    "name": "Architecture design studio interim review (UK)",
+    "text": "ARC3010 Design Studio 5 - Project 2: Threshold\n\nBrief\nSituated on the vacant plot at the corner of Bute Street and Mill Lane, this project invites you to interrogate the threshold as a spatial, social and environmental condition. You are asked to propose a small community library (approx. 400 m²) that negotiates the transition between the public realm of the street and the intimate interiority of reading spaces.\n\nDeliverables for interim review\n- Site analysis: figure-ground, movement and microclimate studies\n- Three conceptual models (1:200) exploring massing strategies\n- Developed plans, sections and one elevation at 1:100\n- A digital presentation of no more than 12 slides\n\nInterim review: Wednesday 3 February, 10:00, Studio 4. Come prepared to pin up your work and present for 8 minutes, followed by discussion with the review panel.",
+    "expect_contains": {
+      "deadline": [
+        "3",
+        "February"
+      ],
+      "length": [
+        "12",
+        "slide"
+      ],
+      "weight": []
+    },
+    "expect_due_date": "2027-02-03",
+    "expect_min_steps": 4,
+    "expect_warning": null,
+    "expect_easier": true
+  },
+  {
+    "name": "A-level Geography independent investigation (UK sixth form)",
+    "text": "A-level Geography: Independent Investigation (NEA)\n\nThe independent investigation is worth 20% of your A level. You will write a report of 3,000–4,000 words based on fieldwork data you collect yourself.\n\nWhat you need to do:\n1. Choose a question or hypothesis linked to the specification (e.g. coastal processes, urban regeneration).\n2. Collect primary data in the field. You may work with others to collect data, but your analysis and write-up must be your own.\n3. Present your data using a range of maps, graphs and tables.\n4. Analyse and interpret your results, using at least one statistical test.\n5. Write a conclusion and evaluate your methods.\n\nDeadline for the completed investigation: 15/01/2027. Hand it in to Mr Okafor in room G12.",
+    "expect_contains": {
+      "deadline": [
+        "15"
+      ],
+      "length": [
+        "3,000",
+        "4,000"
+      ],
+      "weight": [
+        "20"
+      ]
+    },
+    "expect_due_date": "2027-01-15",
+    "expect_min_steps": 5,
+    "expect_warning": null,
+    "expect_easier": false
+  },
+  {
+    "name": "PGCE lesson plan task (UK postgraduate, no deadline)",
+    "text": "PGCE Secondary - Professional Practice 1\nTask 3: Planning for Learning\n\nPlan one lesson for a class you are teaching on placement. Use the university lesson plan template (on Moodle).\n\nYour plan should show:\n- clear learning objectives and success criteria\n- what you already know about the class and individual pupils, including any with SEND or EAL\n- a starter, main activities and a plenary, with timings\n- how you will check pupils' progress during the lesson\n- how you will adapt the lesson for pupils who need more support or more challenge\n\nAfter you have taught the lesson, write a short evaluation underneath the plan: what went well, and what you would change next time.\n\nDiscuss the plan with your school mentor and upload it, with your evaluation, to your e-portfolio.",
+    "expect_contains": {
+      "deadline": [],
+      "length": [],
+      "weight": []
+    },
+    "expect_due_date": null,
+    "expect_min_steps": 5,
+    "expect_warning": null,
+    "expect_easier": false
+  },
+  {
+    "name": "Software engineering group project sprint demo (UK undergraduate)",
+    "text": "CS2002 Software Engineering Group Project\nSprint 3 Review and Demo\n\nWeighting: 35% of the module\nFormat: 15-minute live demo per team, followed by 5 minutes of questions\n\nEach team will:\n1. Demonstrate the working features completed in Sprint 3 on the deployed version of your app (not localhost).\n2. Walk through your sprint board in Jira, showing which user stories were completed and which were carried over.\n3. Show your test coverage report and explain one bug you fixed.\n4. Explain how work was shared across the team.\n\nAfter the demo, each member must submit an individual peer assessment form on Moodle.\n\nDemo day: Friday 19 March 2027, slots between 1pm and 4pm (book via the sign-up sheet). Teams that miss their booked slot without good reason will receive zero for this component.",
+    "expect_contains": {
+      "deadline": [
+        "19",
+        "March"
+      ],
+      "length": [
+        "15",
+        "minute"
+      ],
+      "weight": [
+        "35"
+      ]
+    },
+    "expect_due_date": "2027-03-19",
+    "expect_min_steps": 5,
+    "expect_warning": "zero",
+    "expect_easier": false
+  },
+  {
+    "name": "Psychology research methods report (US college)",
+    "text": "PSYC 3150: Research Methods in Psychology\nFinal Research Report Guidelines\n\nPrepare a full APA-style (7th ed.) empirical report of the group experiment conducted in lab. Although data were collected collaboratively, the report must be written independently.\n\nThe report should comprise the following sections: Title Page, Abstract, Introduction, Method (Participants, Materials, Procedure), Results, Discussion, and References. The Introduction should synthesize at least six peer-reviewed sources and culminate in clearly operationalized hypotheses. Results must report the appropriate inferential statistics, including effect sizes, formatted per APA conventions.\n\nLength: 8-10 pages, double-spaced, exclusive of title page, references, tables, and figures.\n\nWeight: one fifth of your final grade.\n\nDue: Monday, April 12 at 9 a.m. (start of class). Late papers will lose 10% per day, including weekends.",
+    "expect_contains": {
+      "deadline": [
+        "12",
+        "April"
+      ],
+      "length": [
+        "8",
+        "10",
+        "page"
+      ],
+      "weight": [
+        "fifth"
+      ]
+    },
+    "expect_due_date": "2027-04-12",
+    "expect_min_steps": 5,
+    "expect_warning": "late",
+    "expect_easier": true
+  }
+]

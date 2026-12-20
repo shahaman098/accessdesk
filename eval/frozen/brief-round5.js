@@ -1,0 +1,478 @@
+// Assignment-brief simplifier. Deterministic rules, no AI and no server:
+// it runs offline in the browser and every change it makes is listed in
+// "Words to know", so the learner sees (and learns) the original term.
+(function (global) {
+  "use strict";
+
+  // [academic phrase, plain replacement]. Longer phrases are tried first.
+  const GLOSSARY = [
+    ["will be dealt with under the academic misconduct procedure", "counts as cheating and will be investigated"],
+    ["students should ensure that", "make sure"],
+    ["you should ensure that", "make sure"],
+    ["students should", "you should"],
+    ["students must", "you must"],
+    ["peer-reviewed sources", "peer-reviewed sources (research checked by other experts before it is published)"],
+    ["peer-reviewed", "peer-reviewed (checked by other experts)"],
+    ["a minimum of", "at least"],
+    ["a maximum of", "no more than"],
+    ["drawing on", "using"],
+    ["will be capped at", "can get no more than"],
+    ["in length", "long"],
+    ["adolescent", "teenage"],
+    ["students are required to", "you need to"],
+    ["you are required to", "you need to"],
+    ["it is recommended that you", "you should"],
+    ["submissions must be made", "hand in your work"],
+    ["will be subject to a penalty", "will lose marks"],
+    ["demonstrate an understanding of", "show you understand"],
+    ["familiarise yourself with", "read"],
+    ["familiarize yourself with", "read"],
+    ["critically evaluate", "judge the strengths and weaknesses of"],
+    ["critically analyse", "look closely at and judge"],
+    ["critically analyze", "look closely at and judge"],
+    ["should not exceed", "must be no longer than"],
+    ["must not exceed", "must be no longer than"],
+    ["academic literature", "published research (journal articles and books)"],
+    ["academic misconduct", "breaking the rules on honest work"],
+    ["generative ai tools", "AI tools such as ChatGPT"],
+    ["marking rubric", "marking guide (how marks are given)"],
+    ["in accordance with", "following"],
+    ["with reference to", "using"],
+    ["no later than", "by"],
+    ["has been approved", "was agreed"],
+    ["inherent in", "that come with"],
+    ["prior to", "before"],
+    ["trade-offs", "pros and cons"],
+    ["plagiarism", "copying someone else's work without saying where it came from"],
+    ["rubric", "marking guide"],
+    ["appendices", "extra sections at the end"],
+    ["appendix", "extra section at the end"],
+    ["commencing", "starting"],
+    ["commence", "start"],
+    ["utilising", "using"],
+    ["utilizing", "using"],
+    ["utilise", "use"],
+    ["utilize", "use"],
+    ["furthermore", "also"],
+    ["moreover", "also"],
+    ["demonstrate", "show"],
+    ["justify", "give reasons for"],
+    ["evaluate", "judge"],
+    ["appropriate", "suitable"],
+    ["inappropriate", "wrong"],
+    ["excluding", "not counting"],
+    ["approximately", "about"],
+    ["subsequently", "then"],
+    ["therefore", "so"],
+    ["however", "but"],
+    ["sufficient", "enough"],
+    ["obtain", "get"],
+    ["ascertain", "find out"],
+    ["facilitate", "help"],
+    ["methodology", "method"],
+    ["synthesise", "combine"],
+    ["synthesize", "combine"],
+    ["formative", "practice (not marked)"],
+    ["summative", "marked"],
+    ["regulations", "rules"],
+    // Wider coverage, checked against briefs written in other styles (UK, US, school).
+    ["students are expected to", "you need to"],
+    ["you are expected to", "you need to"],
+    ["you will be expected to", "you need to"],
+    ["extenuating circumstances", "extenuating circumstances (serious problems outside your control, like illness)"],
+    ["literature review", "literature review (a summary of what published research already says)"],
+    ["scholarly sources", "scholarly sources (books and journal articles by experts)"],
+    ["argumentative essay", "argumentative essay (an essay that argues for one side)"],
+    ["will be penalised by deduction of", "will lose"],
+    ["will be penalized by deduction of", "will lose"],
+    ["will be penalised by", "will lose"],
+    ["will be penalized by", "will lose"],
+    ["will be penalized", "will lose"],
+    ["will be penalised", "will lose"],
+    ["critically discuss", "discuss the strengths and weaknesses of"],
+    ["critically assess", "judge the strengths and weaknesses of"],
+    ["critically reflect on", "look back honestly at"],
+    ["programming paradigms", "programming styles"],
+    ["proficiency in", "skill in"],
+    ["pertaining to", "about"],
+    ["applicable to", "that works for"],
+    ["in conjunction with", "together with"],
+    ["in order to", "to"],
+    ["adhere to", "follow"],
+    ["elaborate on", "explain more about"],
+    ["incorporate", "include"],
+    ["comprehensive", "full"],
+    ["contemporary", "current"],
+    ["constitutes", "makes up"],
+    ["consult", "check with"],
+    ["conduct", "do"],
+    ["hypothesis", "hypothesis (your best guess at what will happen)"],
+    ["articulate", "explain"],
+    ["formulate", "work out"],
+    ["concise", "short and clear"],
+    ["succinct", "short and clear"],
+    ["coherent", "clear and well organised"],
+    ["rationale", "reasons"],
+    ["mandatory", "required"],
+    ["compulsory", "required"],
+    ["pertinent", "relevant"],
+    ["illustrate", "show"],
+    ["additionally", "also"],
+    ["consequently", "so"],
+    ["nevertheless", "but"],
+    ["thereby", "so"],
+    ["deemed", "seen as"],
+    ["ensure that", "make sure"],
+    ["ensure", "make sure"],
+    ["historiographical context", "historical context (when, why and by whom it was written)"],
+    ["primary sources", "primary sources (documents from the time itself)"],
+    ["conventions", "rules"],
+    ["code of conduct", "code of conduct (rules on how to behave)"],
+    ["malpractice", "malpractice (cheating or breaking assessment rules)"],
+    ["it is incumbent upon candidates to", "you must"],
+    ["it is incumbent upon you to", "you must"],
+    ["candidates are invited to", "you need to"],
+    ["candidates are required to", "you need to"],
+    ["candidates must", "you must"],
+    ["candidates should", "you should"],
+    ["epistemological assumptions", "assumptions about how we know things"],
+    ["epistemological", "about how we know things"],
+    ["secondary literature", "secondary literature (what other scholars have written about it)"],
+    ["engage substantively with", "work in depth with"],
+    ["substantively", "in depth"],
+    ["monographs", "monographs (whole books on one topic)"],
+    ["monograph", "monograph (a whole book on one topic)"],
+    ["interrogate", "question closely"],
+    ["underpinning", "behind"],
+    ["inclusive of", "including"],
+    ["exclusive of", "not counting"],
+    ["situating", "placing"],
+    ["constituting", "making up"],
+  ].sort((a, b) => b[0].length - a[0].length);
+
+  // Verbs that start an instruction ("Write a hypothesis", "List your variables").
+  const VERBS = "make sure|hand in|write|read|include|submit|use|give|show|judge|design|list|record|draw|create|build|plan|choose|test|explain|describe|discuss|compare|present|complete|answer|find|research|prepare|produce|follow|check|suggest|propose|summarise|summarize|identify|outline|reflect|collect|measure|label|calculate|do|look|analyse|analyze|situate|evaluate|assess|critique|explore|investigate|justify|refer|remember|bring|upload|deliver|contribute|maintain|keep|state|define|apply|cite|attach|advise|don't forget to|do not forget to|remember to|please|derive|plot|pick|select|sketch|annotate|engage|work|consider|address|question|speak|photograph|implement|measure|place|prove|solve|deduce|compute";
+  const TASK = new RegExp("\\b(you need to|you should|you must|you will|make sure|give reasons|look closely|structured|" + VERBS + ")\\b", "i");
+  // An instruction may open with a short label ("Tasks:") or a framing phrase ("In groups of three,").
+  const LEAD_IN = "(?:[^:]{1,40}:\\s*)?(?:in [^,]{1,40},\\s*)?";
+  const IMPERATIVE = new RegExp("^" + LEAD_IN + "(?:" + VERBS + ")\\b", "i");
+  const ADDRESSED = new RegExp("\\byou\\b|^(?:your|the) (?:report|essay|work|portfolio|assignment|project|presentation|answers?|poster|video)\\b.*\\b(?:must|should|needs? to)\\b|^(?:each|every|the|your) (?:team|student|group|member|candidate|paper|essay|report|lab book)s? (?:must|should|needs? to|will)\\b", "i");
+  const WARN = /\b(lose marks|will lose|penalty|penalties|copying|cheating|late|after the deadline|no more than \d+\s?%|capped|reduced|deduct\w*|letter grade|referred|referral|reported to|malpractice|won't be marked|investigation|(?<!pass\/)fail|breach|misconduct|zero|disqualif\w*|not be (?:accepted|marked|assessed|considered)|rejected)\b/i;
+  const MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december";
+  const SHORT_MONTHS = "jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec";
+  const ANY_MONTH = "(?:" + MONTHS + "|(?:" + SHORT_MONTHS + ")\\.?)";
+  const TIME = "(?:\\d{1,2}(?:[:.]\\d{2})?\\s?(?:am|pm|a\\.m\\.|p\\.m\\.)|\\d{1,2}:\\d{2}|12 noon|noon|midday|midnight)";
+  const TZ = "(?:GMT|BST|UTC|EST|EDT|CST|CDT|PST|PDT|CET|CEST|AEDT|AEST|IST)";
+  const DAYNAMES = "(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)";
+  const DAY_DATE =
+    "(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?" + ANY_MONTH + "(?![a-z])(?:\\s+\\d{4})?" +    // 15 January 2027, 8 Feb
+    "|" + ANY_MONTH + "\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?:,?\\s+\\d{4})?" +         // January 29, 2027
+    "|\\d{1,2}[/.]\\d{1,2}[/.]\\d{2,4}" +                                              // 12/02/2027, 03.03.2027
+    "|(?<=on\\s)\\d{1,2}/\\d{1,2}(?![/\\d]))";                                           // on 3/15                                              // 12/02/2027, 03.03.2027                                                    // 12/02/2027
+  const DATE = new RegExp(
+    "(\\b" + TIME + "(?:\\s+" + TZ + ")?,?\\s+(?:on\\s+)?)?" +
+    "(\\b(?:mon|tues?|wed|wednes|thu|thur|thurs|fri|sat|satur|sun)(?:day)?\\.?,?\\s+)?" +
+    "\\b" + DAY_DATE +
+    "(,?\\s+(?:(?:at|by)\\s+)?\\(?" + TIME + "\\)?(?:\\s+" + TZ + "\\b)?)?" +
+    "|\\b(?:" + TIME + "\\s+on\\s+)?(?:the\\s+(?:" + DAYNAMES + "|final day|last day)\\s+of\\s+)?week\\s+\\d{1,2}\\b", "i");
+  const LENGTH = /\b\d[\d,]*(?:\s*(?:-|–|to|and)\s*\d[\d,]*)?[\s-]*(?:words?|pages?)\b|\bword (?:count|limit)(?:\s+(?:is|of))?:?\s*\d[\d,]*|\b\d+(?:\.\d)?k\s*words?\b|\b(?:one|two|three|four|\d+)\s+sides?\s+of\s+A4\b/i;
+  const WEIGHT = /\b(?:\d{1,3}|ten|fifteen|twenty(?:-five)?|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\s?(?:%|per ?cent\b)/i;
+  // Sentences that usually hold the real deadline or the real weighting.
+  const DUE_HINT = /\b(due|deadline|submit|submission|hand[ -]in|no later than|by)\b/i;
+  const WEIGHT_HINT = /\b(worth|weight|weighting|of the module|of your|grade|module mark|counts? for|constitutes|makes up)\b/i;
+
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+  // `bullets` (optional) collects the indexes of lines that were list items.
+  function sentences(text, bullets) {
+    text = text.trim().replace(/^["“]|["”]$/g, "").replace(/\b(Q\d{1,2}|Question \d{1,2})\.\s+/gi, "$1: ");
+    const raw = text.replace(/\r/g, "").split(/(\n+)|(?<=[.!?])\s+(?=[A-Z0-9(])/).filter((x) => x !== undefined);
+    // Re-join a split made after an abbreviation: always after "e.g." or "Dr.", and after a
+    // month or day ("Oct.", "Thurs.") only when a number follows ("Oct. 12"), not "Feb. Late".
+    const parts = [];
+    for (const piece of raw) {
+      if (/^\n+$/.test(piece)) { parts.push(""); continue; }
+      const prev = parts.length ? parts[parts.length - 1] : "";
+      const always = /\b(?:e\.g|i\.e|etc|dr|mr|mrs|ms|no|vs|approx)\.$/i.test(prev);
+      const dated = /\b(?:jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|mon|tues?|wed|thu|thurs?|fri|sat|sun)\.$/i.test(prev) && /^\d/.test(piece);
+      if (prev && (always || dated)) parts[parts.length - 1] = prev + " " + piece;
+      else parts.push(piece);
+    }
+    const out = [];
+    for (let p of parts) {
+      const LIST_MARK = /^\s*(?:[•\-*–▪◦]\s*|\d{1,2}[.)]\s+|\(?[a-h]\)\s+|\((?:i{1,3}|iv|vi{0,3})\)\s+)/;
+      const isBullet = LIST_MARK.test(p);
+      p = p.replace(LIST_MARK, "").trim();
+      if (!p) continue;
+      if (isBullet && bullets) bullets.add(out.length);
+      if (p.split(/\s+/).length > 22) {
+        p.split(/;\s+|,\s+(?=and\b|unless\b|including\b|excluding\b|but\b)/).forEach((x) => x.trim() && out.push(x.trim()));
+      } else out.push(p);
+    }
+    return out;
+  }
+
+  function capitalise(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  // Leading words of a split-off clause, rewritten so the clause stands alone.
+  const LEADS = [[/^using\b/i, "Use"], [/^including\b/i, "This includes"], [/^not counting\b/i, "This does not count"]];
+
+  function splitLong(s) {
+    if (s.split(/\s+/).length <= 18) return [s];
+    const parts = s.split(/,\s+(?=using\b|not counting\b)|\s+and\s+(?=give\b|show\b|use\b|read\b|write\b|include\b)/i);
+    return parts.map((x, i) => {
+      x = x.trim().replace(/[,;]$/, "");
+      if (i > 0) for (const [re, rep] of LEADS) x = x.replace(re, rep);
+      if (!/[.!?:)]$/.test(x)) x += ".";
+      return capitalise(x);
+    });
+  }
+
+  // "Write a hypothesis, list your variables and draw a graph." becomes three
+  // checklist items, so each one can be ticked off on its own.
+  const LIST_SPLIT = new RegExp(",\\s+(?:and\\s+)?(?=(?:" + VERBS + ")\\b)|\\s+and\\s+(?=(?:" + VERBS + ")\\s+(?:a|an|the|your|all|any|it|them)\\b)", "i");
+  function splitList(s) {
+    const body = s.replace(/^[^:]{1,40}:\s*/, "").replace(/^in [^,]{1,40},\s*/i, "");
+    if (!new RegExp("^(?:" + VERBS + ")\\b", "i").test(body)) return [s];
+    const parts = body.split(LIST_SPLIT).map((x) => x.trim()).filter(Boolean);
+    if (parts.length < 2) return [s];
+    return parts.map((x) => capitalise(/[.!?:]$/.test(x) ? x : x + "."));
+  }
+
+  // One pass over the sentence (longest phrase first), so a replacement is never re-glossed:
+  // "peer-reviewed sources" is explained once, not twice.
+  const GLOSS_MAP = new Map(GLOSSARY.map(([hard, easy]) => [hard.toLowerCase(), easy]));
+  const GLOSS_RE = new RegExp("\\b(?:" + GLOSSARY.map(([hard]) => escapeRe(hard)).join("|") + ")\\b", "gi");
+  function simplifySentence(s, used) {
+    let out = s.replace(GLOSS_RE, (m) => {
+      const key = m.toLowerCase();
+      used.set(key, GLOSS_MAP.get(key));
+      return GLOSS_MAP.get(key);
+    });
+    out = out.replace(/^(and|but|unless|including)\s+/i, "").trim();
+    if (!/[.!?:"”']$/.test(out)) out += ".";
+    return capitalise(out);
+  }
+
+  function syllables(word) {
+    const w = word.toLowerCase().replace(/[^a-z]/g, "");
+    if (!w) return 0;
+    if (w.length <= 3) return 1;
+    const groups = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "").match(/[aeiouy]{1,2}/g);
+    return Math.max(1, groups ? groups.length : 1);
+  }
+
+  function readability(sents) {
+    const words = sents.join(" ").split(/\s+/).filter((w) => /[a-z]/i.test(w));
+    if (!words.length) return { wordsPerSentence: 0, longWordShare: 0, ease: 0 };
+    const syl = words.reduce((a, w) => a + syllables(w), 0);
+    const long = words.filter((w) => syllables(w) >= 3).length;
+    const wps = words.length / sents.length;
+    const ease = 206.835 - 1.015 * wps - 84.6 * (syl / words.length);
+    return {
+      wordsPerSentence: Math.round(wps * 10) / 10,
+      longWordShare: Math.round((long / words.length) * 100),
+      ease: Math.round(Math.max(0, Math.min(100, ease))),
+    };
+  }
+
+  function easeLabel(score) {
+    if (score >= 70) return "easy";
+    if (score >= 50) return "fairly hard";
+    if (score >= 30) return "hard";
+    return "very hard";
+  }
+
+  // "worth half of the module", "a quarter of your final grade"
+  function fraction(text) {
+    const m = (text || "").match(/\b(half|(?:a|one)[ -](?:third|quarter|fifth|tenth))\s+of\s+(?:the|your)\b/i);
+    if (!m) return null;
+    const word = m[1].toLowerCase().replace(/^(a|one)[ -]/, "");
+    return { half: "50%", third: "33%", quarter: "25%", fifth: "20%", tenth: "10%" }[word] + " (" + word + ")";
+  }
+
+  // ---- words it could not explain: abbreviations and long words left in the plain version
+  const NOT_ACRONYM = new Set(["AI", "UK", "US", "USA", "PDF", "PM", "AM", "OK", "ID", "IT", "PC", "CV", "TV",
+    "NOTE", "NOTES", "TASK", "DUE", "ALL", "NOT", "MUST", "LATE", "NO", "AND", "OR", "THE", "FOR", "ONLY",
+    "ANY", "NEW", "ONE", "TWO", "YOU", "YOUR", "WILL", "BE", "IS", "DO", "DON'T", "BY", "OF", "TO", "IN", "ON",
+    "GMT", "BST", "UTC", "EST", "EDT", "CST", "PST", "PDT", "CET", "AEDT", "AEST", "IST", "NB", "PS", "FAQ",
+    "DOCX", "DOC", "PPT", "PPTX", "URL", "A4", "WORD", "PASS", "FAIL", "AND/OR"]);
+  const COMMON_LONG = new Set(("university universities information individual individually assignment " +
+    "assignments assessment assessments assessed presentation presentations introduction conclusion " +
+    "conclusions recommendation recommendations understanding community communication organisation " +
+    "organization organisations organizations especially immediately particularly necessary additional " +
+    "available approximately original originality material materials education educational experience " +
+    "experiences alternative alternatives regulations interesting category categories responsibility " +
+    "responsibilities technology technologies academic everything anything everyone anyone variety " +
+    "evaluation evaluations considerations consideration application applications appropriate " +
+    "appropriately opportunity opportunities environment environmental accessibility automatically " +
+    "automatic analysis definitely different difference differences documentation identify identified " +
+    "independent independently investigation investigated relationship relationships situation situations " +
+    "specifically similarity electronic electronically demonstration demonstrations february january " +
+    "laboratory laboratories graduation particular participation participants reflective reliability " +
+    "visualisation visualization explanation explanations calculation calculations development " +
+    "developments generally criteria criterion compulsory secondary primary capability capabilities " +
+    "majority minority activity activities calculator calculators professional professionally identifies " +
+    "examination examinations dissertation everyday ourselves yourselves").split(" "));
+  function unexplained(text, plainText, used) {
+    const out = [];
+    const seen = new Set();
+    const add = (w) => { const k = w.toLowerCase(); if (!seen.has(k) && out.length < 8) { seen.add(k); out.push(w); } };
+    // Capitals not followed by a number (so module codes like "PSY 101" are left out).
+    for (const m of (text || "").matchAll(/\b[A-Z]{2,5}s?\b(?!\s?\d)/g)) {
+      const w = m[0].replace(/s$/, "");
+      if (!NOT_ACRONYM.has(w) && !/^[IVXL]+$/.test(w)) add(w);
+    }
+    // Leave out the explanations AccessDesk added itself, then look for long words.
+    let rest = plainText;
+    for (const meaning of used.values()) rest = rest.split(meaning).join(" ");
+    const glossed = Array.from(used.keys()).join(" ");
+    for (const m of rest.matchAll(/\b[a-z][a-z-]{8,}\b/g)) {
+      const w = m[0];
+      if (syllables(w) >= 4 && !COMMON_LONG.has(w) && !glossed.includes(w) && !COMMON_LONG.has(w.replace(/s$/, ""))) add(w);
+    }
+    return out;
+  }
+
+  // ---- planning: turn the deadline into a date and spread the steps over the days before it
+  const MONTH_WORD = /^(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)$/i;
+  const MONTH_INDEX = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  function toISO(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function fromISO(iso) { return new Date(iso + "T12:00:00"); }
+  function addDays(iso, n) { const d = fromISO(iso); d.setDate(d.getDate() + n); return toISO(d); }
+  function daysBetween(a, b) { return Math.round((fromISO(b) - fromISO(a)) / 86400000); }
+  // A deadline phrase ("2pm on Friday 15 January 2027", "11:59pm EST on 3/15") as YYYY-MM-DD,
+  // or null when it does not name a day ("Friday of Week 8"). Numeric dates are read as UK
+  // day/month unless that is impossible (3/15 can only be 15 March).
+  function deadlineDate(phrase, todayISO) {
+    if (!phrase) return null;
+    let d, m, y;
+    for (const r of phrase.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)?(?:\s+of)?\s+([A-Za-z]{3,9})\.?,?(?:\s+(\d{4}))?/g)) {
+      if (MONTH_WORD.test(r[2])) { d = +r[1]; m = MONTH_INDEX[r[2].slice(0, 3).toLowerCase()]; y = r[3]; break; }
+    }
+    if (m === undefined) {
+      for (const r of phrase.matchAll(/\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s+(\d{4}))?/g)) {
+        if (MONTH_WORD.test(r[1])) { m = MONTH_INDEX[r[1].slice(0, 3).toLowerCase()]; d = +r[2]; y = r[3]; break; }
+      }
+    }
+    if (m === undefined) {
+      const r = phrase.match(/\b(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?\b/);
+      if (!r) return null;
+      const a = +r[1], b = +r[2];
+      if (a > 12 || b <= 12) { d = a; m = b - 1; } else { m = a - 1; d = b; }
+      y = r[3] && r[3].length === 2 ? "20" + r[3] : r[3];
+    }
+    if (m < 0 || m > 11 || d < 1 || d > 31) return null;
+    const today = todayISO || toISO(new Date());
+    if (!y) {
+      y = fromISO(today).getFullYear();
+      if (toISO(new Date(+y, m, d, 12)) < today) y += 1;
+    }
+    const date = new Date(+y, m, d, 12);
+    return date.getMonth() === m ? toISO(date) : null;
+  }
+  const HAND_IN = /\b(hand (?:it |this |your work )?in|submit|upload)\b/i;
+  // Spread the steps evenly from the start day to the day before the hand-in date; the
+  // hand-in step (or a "check and hand in" step) goes on the hand-in date itself.
+  function makePlan(steps, startISO, dueISO) {
+    const span = daysBetween(startISO, dueISO);
+    if (!steps.length || !(span >= 0)) return [];
+    const handIn = steps.filter((s) => HAND_IN.test(s));
+    // A step that says it comes first ("Before starting the report, read...") is done first.
+    const first = (s) => /^(before|first|start by)\b/i.test(s);
+    const rest = steps.filter((s) => !HAND_IN.test(s));
+    const work = rest.filter(first).concat(rest.filter((s) => !first(s)));
+    const plan = work.map((step, i) => ({ date: span === 0 ? startISO : addDays(startISO, Math.floor(i * span / work.length)), step }));
+    (handIn.length ? handIn : ["Check your work against this checklist and hand it in."])
+      .forEach((step) => plan.push({ date: dueISO, step }));
+    return plan;
+  }
+  // The plan as a calendar file (all-day events), made on the device: nothing is uploaded.
+  function planToICS(plan) {
+    const esc = (t) => t.replace(/[\\;,]/g, (c) => "\\" + c);
+    const fold = (line) => line.length <= 74 ? line : line.slice(0, 74) + "\r\n " + fold(line.slice(74));
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AccessDesk//Plan my time//EN", "CALSCALE:GREGORIAN"];
+    plan.forEach((p, i) => {
+      const day = p.date.replace(/-/g, "");
+      lines.push("BEGIN:VEVENT", "UID:accessdesk-" + day + "-" + i, "DTSTAMP:" + day + "T090000Z",
+        "DTSTART;VALUE=DATE:" + day, "DTEND;VALUE=DATE:" + addDays(p.date, 1).replace(/-/g, ""),
+        fold("SUMMARY:" + esc("Assignment step " + (i + 1) + ": " + p.step)), "END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    return lines.join("\r\n") + "\r\n";
+  }
+
+  function simplifyBrief(text) {
+    const bullets = new Set();
+    const original = sentences(text || "", bullets);
+    const used = new Map();
+    const fromBullet = new Set();  // plain sentences that came from a list item
+    const warnOriginal = new Set();  // plain sentences whose original wording was a warning
+    const plain = original.flatMap((s, i) => {
+      const out = splitLong(simplifySentence(s, used));
+      if (bullets.has(i)) out.forEach((x) => fromBullet.add(x));
+      if (out.length === 1 && WARN.test(s)) warnOriginal.add(out[0]);
+      return out;
+    });
+    const isWarn = (s) => WARN.test(s) || warnOriginal.has(s);
+    // Prefer a match inside a sentence that looks like it is about this fact,
+    // so a penalty percentage or a reading-week date is not taken as the answer.
+    const find = (re, hint, skip) => {
+      for (const s of original) {
+        if (hint && !hint.test(s)) continue;
+        if (skip && skip.test(s)) continue;
+        const m = s.match(re);
+        if (m) return m[0].trim().replace(/,$/, "");
+      }
+      // No hinted sentence: take the first match in any sentence that is not a warning,
+      // so a penalty ("capped at 40%") is never shown as the weighting.
+      for (const s of original) {
+        if (skip && skip.test(s)) continue;
+        const m = s.match(re);
+        if (m) return m[0].trim().replace(/,$/, "");
+      }
+      return null;
+    };
+    let deadline = find(DATE, DUE_HINT);
+    if (deadline) deadline = deadline.replace(/(?<!\b[ap]\.m)\.$/i, "");
+    if (deadline && /^week/i.test(deadline)) deadline = capitalise(deadline.toLowerCase());
+    let length = find(LENGTH);
+    if (length) {
+      length = length.replace(/^word (?:count|limit)(?:\s+(?:is|of))?:?\s*(.*)$/i, "$1 words")
+        .replace(/^(\d[\d,]*)\s+and\s+(\d[\d,]*)/i, "$1 to $2")
+        .replace(/-(words?|pages?)$/i, " $1").replace(/\b(word|page)$/i, "$1s");
+    }
+    const steps = plain
+      .filter((s) => (fromBullet.has(s) || (TASK.test(s) && (ADDRESSED.test(s) || IMPERATIVE.test(s)))) && !isWarn(s))
+      .flatMap(splitList);
+    const warnings = plain.filter(isWarn);
+    const before = readability(original);
+    const after = readability(plain);
+    return {
+      facts: { deadline, length, weight: find(WEIGHT, WEIGHT_HINT, WARN) || fraction(text) },
+      steps, warnings, plain,
+      words: Array.from(used, ([term, meaning]) => ({ term, meaning }))
+        .sort((a, b) => (text || "").toLowerCase().indexOf(a.term) - (text || "").toLowerCase().indexOf(b.term)),
+      check: unexplained(text, plain.join(" "), used),
+      dueDate: deadlineDate(deadline),
+      before: { ...before, label: easeLabel(before.ease) },
+      after: { ...after, label: easeLabel(after.ease) },
+    };
+  }
+
+  const SAMPLE = [
+    "CS2001 Coursework 2: Critical Evaluation of a Software Design (40% of the module mark).",
+    "Students are required to critically evaluate the architecture of the case-study system provided on the module page, utilising at least two of the design principles discussed in Weeks 3 to 6.",
+    "Your report should not exceed 2,000 words, excluding references and appendices.",
+    "Prior to commencing the report, it is recommended that you familiarise yourself with the marking rubric.",
+    "Furthermore, you must demonstrate an understanding of the trade-offs inherent in the chosen architecture and justify any recommendations with reference to appropriate academic literature.",
+    "Submissions must be made via the module page no later than 2pm on Friday 15 January 2027.",
+    "Late submissions will be subject to a penalty in accordance with university regulations unless an extension has been approved.",
+    "Plagiarism, including the inappropriate use of generative AI tools, will be dealt with under the academic misconduct procedure.",
+  ].join(" ");
+
+  global.AccessDeskBrief = { simplifyBrief, SAMPLE, deadlineDate, makePlan, planToICS };
+  if (typeof module !== "undefined") module.exports = { simplifyBrief, SAMPLE, deadlineDate, makePlan, planToICS };
+})(typeof window !== "undefined" ? window : globalThis);

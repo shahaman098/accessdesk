@@ -1,0 +1,53 @@
+2026-12-20T10:22:22Z
+0d91c9d1c0988a04ff76bd3828bf29c43ba08b2f  docs/brief.js
+fdb72fe436b52b681b3c521ace96c8d3211bf622  eval/holdout_briefs_round5.json
+PASS  law_problem_question_contract: deadline contains ['12:00', '15', 'January'] got='12:00 on Friday 15 January 2027'
+PASS  law_problem_question_contract: length contains ['2,000'] got='2,000 words'
+PASS  law_problem_question_contract: weight contains ['40'] got='40 per cent'
+PASS  law_problem_question_contract: plan date want='2027-01-15' got='2027-01-15'
+PASS  law_problem_question_contract: reading ease 59 -> 61, want easier
+PASS  law_problem_question_contract: checklist has 6 steps, want >= 4
+PASS  law_problem_question_contract: watch out mentions 'marks' -> ['Answers exceeding the limit by more than 10% will lose 5 marks.']
+      steps=6 warnings=1 ease 59->61
+FAIL  programming_assignment_github_classroom: deadline contains ['2/9', '11:59'] got=None
+PASS  programming_assignment_github_classroom: length contains [] got=None
+PASS  programming_assignment_github_classroom: weight contains ['8'] got='8%'
+FAIL  programming_assignment_github_classroom: plan date want='2027-02-09' got=None
+FAIL  programming_assignment_github_classroom: reading ease 78 -> 78, want easier
+FAIL  programming_assignment_github_classroom: checklist has 2 steps, want >= 5
+PASS  programming_assignment_github_classroom: watch out mentions 'late' -> ['Late pushes lose 10% per day, for up to 3 days; after that, no credit.']
+      steps=2 warnings=1 ease 78->78
+PASS  business_report_turnitin_moodle: deadline contains ['4pm', '25', 'February'] got='4pm on Thursday 25th February'
+PASS  business_report_turnitin_moodle: length contains ['3,000'] got='3,000 words'
+FAIL  business_report_turnitin_moodle: weight contains ['third'] got='10%'
+PASS  business_report_turnitin_moodle: plan date want='2027-02-25' got='2027-02-25'
+PASS  business_report_turnitin_moodle: reading ease 45 -> 48, want easier
+PASS  business_report_turnitin_moodle: checklist has 7 steps, want >= 5
+PASS  business_report_turnitin_moodle: watch out mentions 'zero' -> ['Turnitin similarity reports are checked by the module team: work containing unreferenced copied material may receive a mark of zero and will be referred for breaking the rules on honest work.']
+      steps=7 warnings=1 ease 45->48
+FAIL  spanish_oral_exam_us_college: deadline contains ['March', '4'] got='Monday, March 1'
+FAIL  spanish_oral_exam_us_college: length contains ['10', 'min'] got=None
+PASS  spanish_oral_exam_us_college: weight contains ['15'] got='15%'
+FAIL  spanish_oral_exam_us_college: plan date want='2027-03-04' got='2027-03-01'
+FAIL  spanish_oral_exam_us_college: reading ease 64 -> 64, want easier
+PASS  spanish_oral_exam_us_college: checklist has 5 steps, want >= 4
+PASS  spanish_oral_exam_us_college: watch out empty -> []
+      steps=5 warnings=0 ease 64->64
+PASS  media_production_short_documentary: deadline contains ['17:00', '12/03'] got='17:00, 12/03/2027'
+FAIL  media_production_short_documentary: length contains ['3', '4 minutes'] got=None
+PASS  media_production_short_documentary: weight contains ['60'] got='60%'
+PASS  media_production_short_documentary: plan date want='2027-03-12' got='2027-03-12'
+PASS  media_production_short_documentary: reading ease 59 -> 60, want easier
+FAIL  media_production_short_documentary: checklist has 2 steps, want >= 5
+FAIL  media_production_short_documentary: watch out mentions 'capped' -> ['Late work submitted within 48 hours can get no more than the pass mark (40%).', 'Work received after that will not be marked.']
+      steps=2 warnings=2 ease 59->60
+PASS  online_course_peer_graded_journey_map: deadline contains [] got=None
+PASS  online_course_peer_graded_journey_map: length contains ['2 pages'] got='1–2 pages'
+PASS  online_course_peer_graded_journey_map: weight contains [] got=None
+PASS  online_course_peer_graded_journey_map: plan date want=None got=None
+FAIL  online_course_peer_graded_journey_map: reading ease 61 -> 61, want easier
+PASS  online_course_peer_graded_journey_map: checklist has 6 steps, want >= 5
+PASS  online_course_peer_graded_journey_map: watch out empty -> []
+      steps=6 warnings=0 ease 61->61
+
+29 of 42 checks passed on 6 unseen briefs (eval/holdout_briefs_round5.json)

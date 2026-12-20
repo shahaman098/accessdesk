@@ -1,0 +1,119 @@
+[
+  {
+    "name": "law_problem_question_contract",
+    "text": "LAW2041 Contract Law – Assessment 1: Problem Question\n\nPriya agreed by email to buy a used van from Tom for £6,000 and paid a £500 deposit. Before delivery, Tom sold the van to his neighbour for £7,500. Priya had already hired a driver for a job the following week.\n\nAdvise Priya. Your answer should:\n(a) identify the legal issues arising;\n(b) apply relevant case law and statute, referenced using OSCOLA;\n(c) reach a reasoned conclusion on the remedies available to her.\n\nWord limit: 2,000 words, excluding footnotes and bibliography. Answers exceeding the limit by more than 10% will be penalised by 5 marks.\n\nWeighting: 40 per cent of the module mark.\n\nSubmit to the Turnitin link on the module page by 12:00 on Friday 15 January 2027.",
+    "expect_contains": {
+      "deadline": [
+        "12:00",
+        "15",
+        "January"
+      ],
+      "length": [
+        "2,000"
+      ],
+      "weight": [
+        "40"
+      ]
+    },
+    "expect_due_date": "2027-01-15",
+    "expect_min_steps": 4,
+    "expect_warning": "marks",
+    "expect_easier": true
+  },
+  {
+    "name": "programming_assignment_github_classroom",
+    "text": "CS 2110 – Programming Assignment 4: Bank Queue Simulator\nDue: Tuesday 2/9 at 11:59 PM (Eastern). We grade the last commit pushed to your GitHub Classroom repo before the deadline.\n\nWhat you need to do\n1. Accept the GitHub Classroom invite and clone your repo.\n2. Implement the Queue<T> and Teller classes in src/ so that all provided tests pass.\n3. Add at least 10 JUnit tests of your own, including edge cases (empty queue, single customer).\n4. Update README.md with build and run instructions.\n5. Tag your final commit as v1.0 and push the tag.\n\nThis assignment is worth 8% of your final grade. Submissions that do not compile receive a 0. Late pushes lose 10% per day, for up to 3 days; after that, no credit.",
+    "expect_contains": {
+      "deadline": [
+        "2/9",
+        "11:59"
+      ],
+      "length": [],
+      "weight": [
+        "8"
+      ]
+    },
+    "expect_due_date": "2027-02-09",
+    "expect_min_steps": 5,
+    "expect_warning": "late",
+    "expect_easier": true
+  },
+  {
+    "name": "business_report_turnitin_moodle",
+    "text": "BUS1150 Principles of Marketing – Individual Business Report\n\nBrief\nYou have been hired as a consultant by a local independent café. Write a report recommending a social media strategy for the next 12 months.\n\nYour report must contain:\n- an executive summary;\n- a situation analysis using SWOT and PESTLE;\n- three SMART marketing objectives;\n- recommendations with an estimated budget;\n- a Harvard reference list with at least eight academic sources.\n\nLength: 3,000 words (±10%).\nValue: one third of the overall module grade.\n\nUpload a single Word document to the Turnitin assignment on Moodle by 4pm on Thursday 25th February. Turnitin similarity reports are checked by the module team: work containing unreferenced copied material may receive a mark of zero and will be referred for academic misconduct.",
+    "expect_contains": {
+      "deadline": [
+        "4pm",
+        "25",
+        "February"
+      ],
+      "length": [
+        "3,000"
+      ],
+      "weight": [
+        "third"
+      ]
+    },
+    "expect_due_date": "2027-02-25",
+    "expect_min_steps": 5,
+    "expect_warning": "zero",
+    "expect_easier": true
+  },
+  {
+    "name": "spanish_oral_exam_us_college",
+    "text": "SPAN 202 Intermediate Spanish II — Oral Exam (Examen oral)\n\nDate: Thursday, March 4, 2027, in your assigned time slot (Language Center, Room 210).\n\nFormat: a 10-minute conversation with your instructor, entirely in Spanish.\n- Part 1 (3 min): present the topic you chose from the list on Canvas, e.g. tourism and the environment.\n- Part 2 (7 min): unscripted questions on your topic and on units 7–10.\n\nTo prepare:\n• Sign up for a time slot on the Canvas calendar by Monday, March 1.\n• Bring a note card with up to 5 key words (no full sentences).\n• Review the grading rubric (fluency, accuracy, vocabulary, pronunciation).\n\nThe oral exam counts for 15% of your course grade.",
+    "expect_contains": {
+      "deadline": [
+        "March",
+        "4"
+      ],
+      "length": [
+        "10",
+        "min"
+      ],
+      "weight": [
+        "15"
+      ]
+    },
+    "expect_due_date": "2027-03-04",
+    "expect_min_steps": 4,
+    "expect_warning": null,
+    "expect_easier": true
+  },
+  {
+    "name": "media_production_short_documentary",
+    "text": "MED5003 Audio & Video Production — Project 2: Short Documentary\n\nWorking individually, produce a short documentary about a person, place or tradition in your local community.\n\nDeliverables\n1. Final cut: 3 to 4 minutes including titles and credits, exported as 1080p MP4 (H.264).\n2. Signed release forms for everyone who appears on camera.\n3. A production folder containing your treatment, shot list and a music licence or cue sheet.\n\nUpload all deliverables to the Project 2 folder on the shared drive and submit the MP4 link on Blackboard.\n\nDeadline: 17:00, 12/03/2027\nWeighting: 60% of the unit.\n\nLate work submitted within 48 hours will be capped at the pass mark (40%). Work received after that will not be marked.",
+    "expect_contains": {
+      "deadline": [
+        "17:00",
+        "12/03"
+      ],
+      "length": [
+        "3",
+        "4 minutes"
+      ],
+      "weight": [
+        "60"
+      ]
+    },
+    "expect_due_date": "2027-03-12",
+    "expect_min_steps": 5,
+    "expect_warning": "capped",
+    "expect_easier": true
+  },
+  {
+    "name": "online_course_peer_graded_journey_map",
+    "text": "Peer-graded Assignment: Create a Customer Journey Map\n\nIn this assignment you will apply what you learned in Module 3 to map the experience of a customer using a service you know well (for example, booking a GP appointment or ordering a takeaway).\n\nInstructions\n1. Choose a service and define one customer persona.\n2. Identify at least five stages of the journey, from awareness to after-sales.\n3. For each stage, note the customer's actions, thoughts, feelings and pain points.\n4. Suggest two improvements the business could make.\n5. Upload your map as a PDF, 1–2 pages long.\n6. Review at least three classmates' submissions using the rubric provided.\n\nReview criteria: your peers will check that every element above is present and clearly labelled.",
+    "expect_contains": {
+      "deadline": [],
+      "length": [
+        "2 pages"
+      ],
+      "weight": []
+    },
+    "expect_due_date": null,
+    "expect_min_steps": 5,
+    "expect_warning": null,
+    "expect_easier": true
+  }
+]
