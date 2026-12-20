@@ -75,28 +75,136 @@
     ["formative", "practice (not marked)"],
     ["summative", "marked"],
     ["regulations", "rules"],
+    // Wider coverage, checked against briefs written in other styles (UK, US, school).
+    ["students are expected to", "you need to"],
+    ["you are expected to", "you need to"],
+    ["you will be expected to", "you need to"],
+    ["extenuating circumstances", "extenuating circumstances (serious problems outside your control, like illness)"],
+    ["literature review", "literature review (a summary of what published research already says)"],
+    ["scholarly sources", "scholarly sources (books and journal articles by experts)"],
+    ["argumentative essay", "argumentative essay (an essay that argues for one side)"],
+    ["will be penalised by deduction of", "will lose"],
+    ["will be penalized by deduction of", "will lose"],
+    ["will be penalised by", "will lose"],
+    ["will be penalized by", "will lose"],
+    ["will be penalized", "will lose"],
+    ["will be penalised", "will lose"],
+    ["critically discuss", "discuss the strengths and weaknesses of"],
+    ["critically assess", "judge the strengths and weaknesses of"],
+    ["critically reflect on", "look back honestly at"],
+    ["programming paradigms", "programming styles"],
+    ["proficiency in", "skill in"],
+    ["pertaining to", "about"],
+    ["applicable to", "that works for"],
+    ["in conjunction with", "together with"],
+    ["in order to", "to"],
+    ["adhere to", "follow"],
+    ["elaborate on", "explain more about"],
+    ["incorporate", "include"],
+    ["comprehensive", "full"],
+    ["contemporary", "current"],
+    ["constitutes", "makes up"],
+    ["consult", "check with"],
+    ["conduct", "do"],
+    ["hypothesis", "hypothesis (your best guess at what will happen)"],
+    ["articulate", "explain"],
+    ["formulate", "work out"],
+    ["concise", "short and clear"],
+    ["succinct", "short and clear"],
+    ["coherent", "clear and well organised"],
+    ["rationale", "reasons"],
+    ["mandatory", "required"],
+    ["compulsory", "required"],
+    ["pertinent", "relevant"],
+    ["illustrate", "show"],
+    ["additionally", "also"],
+    ["consequently", "so"],
+    ["nevertheless", "but"],
+    ["thereby", "so"],
+    ["deemed", "seen as"],
+    ["ensure that", "make sure"],
+    ["ensure", "make sure"],
+    ["historiographical context", "historical context (when, why and by whom it was written)"],
+    ["primary sources", "primary sources (documents from the time itself)"],
+    ["conventions", "rules"],
+    ["code of conduct", "code of conduct (rules on how to behave)"],
+    ["malpractice", "malpractice (cheating or breaking assessment rules)"],
+    ["it is incumbent upon candidates to", "you must"],
+    ["it is incumbent upon you to", "you must"],
+    ["candidates are invited to", "you need to"],
+    ["candidates are required to", "you need to"],
+    ["candidates must", "you must"],
+    ["candidates should", "you should"],
+    ["epistemological assumptions", "assumptions about how we know things"],
+    ["epistemological", "about how we know things"],
+    ["secondary literature", "secondary literature (what other scholars have written about it)"],
+    ["engage substantively with", "work in depth with"],
+    ["substantively", "in depth"],
+    ["monographs", "monographs (whole books on one topic)"],
+    ["monograph", "monograph (a whole book on one topic)"],
+    ["interrogate", "question closely"],
+    ["underpinning", "behind"],
+    ["inclusive of", "including"],
+    ["exclusive of", "not counting"],
+    ["situating", "placing"],
+    ["constituting", "making up"],
   ].sort((a, b) => b[0].length - a[0].length);
 
-  const TASK = /\b(you need to|you should|you must|make sure|judge|use|read|show|give reasons|hand in|write|include|compare|explain|describe|discuss|create|build|design|present|submit|look closely|plan|choose|test)\b/i;
-  const ADDRESSED = /\byou\b|^(make sure|hand in|write|read|include|submit|use|give|show)\b/i;
-  const WARN = /\b(lose marks|penalty|copying|cheating|late|after the deadline|no more than \d+\s?%)/i;
+  // Verbs that start an instruction ("Write a hypothesis", "List your variables").
+  const VERBS = "make sure|hand in|write|read|include|submit|use|give|show|judge|design|list|record|draw|create|build|plan|choose|test|explain|describe|discuss|compare|present|complete|answer|find|research|prepare|produce|follow|check|suggest|propose|summarise|summarize|identify|outline|reflect|collect|measure|label|calculate|do|look|analyse|analyze|situate|evaluate|assess|critique|explore|investigate|justify|refer|remember|bring|upload|deliver|contribute|maintain|keep|state|define|apply|cite|attach|advise|don't forget to|do not forget to|remember to|please|derive|plot|pick|select|sketch|annotate|engage|work|consider|address|question|speak|photograph|implement|measure|place|prove|solve|deduce|compute";
+  const TASK = new RegExp("\\b(you need to|you should|you must|you will|make sure|give reasons|look closely|structured|" + VERBS + ")\\b", "i");
+  // An instruction may open with a short label ("Tasks:") or a framing phrase ("In groups of three,").
+  const LEAD_IN = "(?:[^:]{1,40}:\\s*)?(?:in [^,]{1,40},\\s*)?";
+  const IMPERATIVE = new RegExp("^" + LEAD_IN + "(?:" + VERBS + ")\\b", "i");
+  const ADDRESSED = new RegExp("\\byou\\b|^(?:your|the) (?:report|essay|work|portfolio|assignment|project|presentation|answers?|poster|video)\\b.*\\b(?:must|should|needs? to)\\b|^(?:each|every|the|your) (?:team|student|group|member|candidate|paper|essay|report|lab book)s? (?:must|should|needs? to|will)\\b", "i");
+  const WARN = /\b(lose marks|will lose|penalty|penalties|copying|cheating|late|after the deadline|no more than \d+\s?%|capped|reduced|deduct\w*|letter grade|referred|referral|reported to|malpractice|won't be marked|investigation|(?<!pass\/)fail|breach|misconduct|zero|disqualif\w*|not be (?:accepted|marked|assessed|considered)|rejected)\b/i;
   const MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december";
+  const SHORT_MONTHS = "jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec";
+  const ANY_MONTH = "(?:" + MONTHS + "|(?:" + SHORT_MONTHS + ")\\.?)";
+  const TIME = "(?:\\d{1,2}(?:[:.]\\d{2})?\\s?(?:am|pm|a\\.m\\.|p\\.m\\.)|\\d{1,2}:\\d{2}|12 noon|noon|midday|midnight)";
+  const TZ = "(?:GMT|BST|UTC|EST|EDT|CST|CDT|PST|PDT|CET|CEST|AEDT|AEST|IST)";
+  const DAYNAMES = "(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)";
+  const DAY_DATE =
+    "(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?" + ANY_MONTH + "(?![a-z])(?:\\s+\\d{4})?" +    // 15 January 2027, 8 Feb
+    "|" + ANY_MONTH + "\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?:,?\\s+\\d{4})?" +         // January 29, 2027
+    "|\\d{1,2}[/.]\\d{1,2}[/.]\\d{2,4}" +                                              // 12/02/2027, 03.03.2027
+    "|(?<=on\\s)\\d{1,2}/\\d{1,2}(?![/\\d]))";                                           // on 3/15                                              // 12/02/2027, 03.03.2027                                                    // 12/02/2027
   const DATE = new RegExp(
-    "(\\b(?:\\d{1,2}(?::\\d{2})?\\s?(?:am|pm)|12 noon|noon|midday|midnight),?\\s+(?:on\\s+)?)?" +
-    "(\\b(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\\s+)?" +
-    "\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:" + MONTHS + ")(?:\\s+\\d{4})?" +
-    "(\\s+(?:at|by)\\s+\\d{1,2}(?::\\d{2})?\\s?(?:am|pm))?", "i");
-  const LENGTH = /\b\d[\d,]*(?:\s*(?:-|to)\s*\d[\d,]*)?\s*words\b/i;
-  const WEIGHT = /\b\d{1,3}\s?%/;
+    "(\\b" + TIME + "(?:\\s+" + TZ + ")?,?\\s+(?:on\\s+)?)?" +
+    "(\\b(?:mon|tues?|wed|wednes|thu|thur|thurs|fri|sat|satur|sun)(?:day)?\\.?,?\\s+)?" +
+    "\\b" + DAY_DATE +
+    "(,?\\s+(?:(?:at|by)\\s+)?\\(?" + TIME + "\\)?(?:\\s+" + TZ + "\\b)?)?" +
+    "|\\b(?:" + TIME + "\\s+on\\s+)?(?:the\\s+(?:" + DAYNAMES + "|final day|last day)\\s+of\\s+)?week\\s+\\d{1,2}\\b", "i");
+  const LENGTH = /\b\d[\d,]*(?:\s*(?:-|–|to|and)\s*\d[\d,]*)?[\s-]*(?:words?|pages?)\b|\bword (?:count|limit)(?:\s+(?:is|of))?:?\s*\d[\d,]*|\b\d+(?:\.\d)?k\s*words?\b|\b(?:one|two|three|four|\d+)\s+sides?\s+of\s+A4\b/i;
+  const WEIGHT = /\b(?:\d{1,3}|ten|fifteen|twenty(?:-five)?|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\s?(?:%|per ?cent\b)/i;
+  // Sentences that usually hold the real deadline or the real weighting.
+  const DUE_HINT = /\b(due|deadline|submit|submission|hand[ -]in|no later than|by)\b/i;
+  const WEIGHT_HINT = /\b(worth|weight|weighting|of the module|of your|grade|module mark|counts? for|constitutes|makes up)\b/i;
 
   function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
-  function sentences(text) {
-    const parts = text.replace(/\r/g, "").split(/\n+|(?<=[.!?])\s+(?=[A-Z0-9(])/);
+  // `bullets` (optional) collects the indexes of lines that were list items.
+  function sentences(text, bullets) {
+    text = text.trim().replace(/^["“]|["”]$/g, "").replace(/\b(Q\d{1,2}|Question \d{1,2})\.\s+/gi, "$1: ");
+    const raw = text.replace(/\r/g, "").split(/(\n+)|(?<=[.!?])\s+(?=[A-Z0-9(])/).filter((x) => x !== undefined);
+    // Re-join a split made after an abbreviation: always after "e.g." or "Dr.", and after a
+    // month or day ("Oct.", "Thurs.") only when a number follows ("Oct. 12"), not "Feb. Late".
+    const parts = [];
+    for (const piece of raw) {
+      if (/^\n+$/.test(piece)) { parts.push(""); continue; }
+      const prev = parts.length ? parts[parts.length - 1] : "";
+      const always = /\b(?:e\.g|i\.e|etc|dr|mr|mrs|ms|no|vs|approx)\.$/i.test(prev);
+      const dated = /\b(?:jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|mon|tues?|wed|thu|thurs?|fri|sat|sun)\.$/i.test(prev) && /^\d/.test(piece);
+      if (prev && (always || dated)) parts[parts.length - 1] = prev + " " + piece;
+      else parts.push(piece);
+    }
     const out = [];
     for (let p of parts) {
-      p = p.trim();
+      const LIST_MARK = /^\s*(?:[•\-*–▪◦]\s*|\d{1,2}[.)]\s+|\(?[a-h]\)\s+|\((?:i{1,3}|iv|vi{0,3})\)\s+)/;
+      const isBullet = LIST_MARK.test(p);
+      p = p.replace(LIST_MARK, "").trim();
       if (!p) continue;
+      if (isBullet && bullets) bullets.add(out.length);
       if (p.split(/\s+/).length > 22) {
         p.split(/;\s+|,\s+(?=and\b|unless\b|including\b|excluding\b|but\b)/).forEach((x) => x.trim() && out.push(x.trim()));
       } else out.push(p);
@@ -120,17 +228,29 @@
     });
   }
 
+  // "Write a hypothesis, list your variables and draw a graph." becomes three
+  // checklist items, so each one can be ticked off on its own.
+  const LIST_SPLIT = new RegExp(",\\s+(?:and\\s+)?(?=(?:" + VERBS + ")\\b)|\\s+and\\s+(?=(?:" + VERBS + ")\\s+(?:a|an|the|your|all|any|it|them)\\b)", "i");
+  function splitList(s) {
+    const body = s.replace(/^[^:]{1,40}:\s*/, "").replace(/^in [^,]{1,40},\s*/i, "");
+    if (!new RegExp("^(?:" + VERBS + ")\\b", "i").test(body)) return [s];
+    const parts = body.split(LIST_SPLIT).map((x) => x.trim()).filter(Boolean);
+    if (parts.length < 2) return [s];
+    return parts.map((x) => capitalise(/[.!?:]$/.test(x) ? x : x + "."));
+  }
+
+  // One pass over the sentence (longest phrase first), so a replacement is never re-glossed:
+  // "peer-reviewed sources" is explained once, not twice.
+  const GLOSS_MAP = new Map(GLOSSARY.map(([hard, easy]) => [hard.toLowerCase(), easy]));
+  const GLOSS_RE = new RegExp("\\b(?:" + GLOSSARY.map(([hard]) => escapeRe(hard)).join("|") + ")\\b", "gi");
   function simplifySentence(s, used) {
-    let out = s;
-    for (const [hard, easy] of GLOSSARY) {
-      const re = new RegExp("\\b" + escapeRe(hard) + "\\b", "gi");
-      if (re.test(out)) {
-        used.set(hard, easy);
-        out = out.replace(re, easy);
-      }
-    }
+    let out = s.replace(GLOSS_RE, (m) => {
+      const key = m.toLowerCase();
+      used.set(key, GLOSS_MAP.get(key));
+      return GLOSS_MAP.get(key);
+    });
     out = out.replace(/^(and|but|unless|including)\s+/i, "").trim();
-    if (!/[.!?:)]$/.test(out)) out += ".";
+    if (!/[.!?:"”']$/.test(out)) out += ".";
     return capitalise(out);
   }
 
@@ -163,18 +283,62 @@
     return "very hard";
   }
 
+  // "worth half of the module", "a quarter of your final grade"
+  function fraction(text) {
+    const m = (text || "").match(/\b(half|(?:a|one)[ -](?:third|quarter|fifth|tenth))\s+of\s+(?:the|your)\b/i);
+    if (!m) return null;
+    const word = m[1].toLowerCase().replace(/^(a|one)[ -]/, "");
+    return { half: "50%", third: "33%", quarter: "25%", fifth: "20%", tenth: "10%" }[word] + " (" + word + ")";
+  }
+
   function simplifyBrief(text) {
-    const original = sentences(text || "");
+    const bullets = new Set();
+    const original = sentences(text || "", bullets);
     const used = new Map();
-    const plain = original.flatMap((s) => splitLong(simplifySentence(s, used)));
-    const find = (re) => { const m = (text || "").match(re); return m ? m[0].trim() : null; };
-    const deadline = find(DATE);
-    const steps = plain.filter((s) => TASK.test(s) && ADDRESSED.test(s) && !WARN.test(s));
-    const warnings = plain.filter((s) => WARN.test(s));
+    const fromBullet = new Set();  // plain sentences that came from a list item
+    const warnOriginal = new Set();  // plain sentences whose original wording was a warning
+    const plain = original.flatMap((s, i) => {
+      const out = splitLong(simplifySentence(s, used));
+      if (bullets.has(i)) out.forEach((x) => fromBullet.add(x));
+      if (out.length === 1 && WARN.test(s)) warnOriginal.add(out[0]);
+      return out;
+    });
+    const isWarn = (s) => WARN.test(s) || warnOriginal.has(s);
+    // Prefer a match inside a sentence that looks like it is about this fact,
+    // so a penalty percentage or a reading-week date is not taken as the answer.
+    const find = (re, hint, skip) => {
+      for (const s of original) {
+        if (hint && !hint.test(s)) continue;
+        if (skip && skip.test(s)) continue;
+        const m = s.match(re);
+        if (m) return m[0].trim().replace(/,$/, "");
+      }
+      // No hinted sentence: take the first match in any sentence that is not a warning,
+      // so a penalty ("capped at 40%") is never shown as the weighting.
+      for (const s of original) {
+        if (skip && skip.test(s)) continue;
+        const m = s.match(re);
+        if (m) return m[0].trim().replace(/,$/, "");
+      }
+      return null;
+    };
+    let deadline = find(DATE, DUE_HINT);
+    if (deadline) deadline = deadline.replace(/(?<!\b[ap]\.m)\.$/i, "");
+    if (deadline && /^week/i.test(deadline)) deadline = capitalise(deadline.toLowerCase());
+    let length = find(LENGTH);
+    if (length) {
+      length = length.replace(/^word (?:count|limit)(?:\s+(?:is|of))?:?\s*(.*)$/i, "$1 words")
+        .replace(/^(\d[\d,]*)\s+and\s+(\d[\d,]*)/i, "$1 to $2")
+        .replace(/-(words?|pages?)$/i, " $1").replace(/\b(word|page)$/i, "$1s");
+    }
+    const steps = plain
+      .filter((s) => (fromBullet.has(s) || (TASK.test(s) && (ADDRESSED.test(s) || IMPERATIVE.test(s)))) && !isWarn(s))
+      .flatMap(splitList);
+    const warnings = plain.filter(isWarn);
     const before = readability(original);
     const after = readability(plain);
     return {
-      facts: { deadline, length: find(LENGTH), weight: find(WEIGHT) },
+      facts: { deadline, length, weight: find(WEIGHT, WEIGHT_HINT, WARN) || fraction(text) },
       steps, warnings, plain,
       words: Array.from(used, ([term, meaning]) => ({ term, meaning }))
         .sort((a, b) => (text || "").toLowerCase().indexOf(a.term) - (text || "").toLowerCase().indexOf(b.term)),

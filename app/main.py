@@ -35,17 +35,10 @@ class AskResponse(BaseModel):
     confidence: float
     answer: str
     route_to: str
-    mock_action: str
     matched_keywords: list[str]
-    mock_calendar_hold: str | None = None
 
 
 def _to_response(question: str, result: RouteResult, plain: bool) -> AskResponse:
-    hold: str | None = None
-    if result.mock_action == "mock_room_hold":
-        hold = "Tue 18:00-19:00 step-free room with hearing loop (held 15 min, demo only)"
-    elif result.mock_action == "hold_signup_slot":
-        hold = "Signup review queue: slot #42 (demo only)"
     return AskResponse(
         question=question,
         intent=result.intent,
@@ -53,9 +46,7 @@ def _to_response(question: str, result: RouteResult, plain: bool) -> AskResponse
         confidence=result.confidence,
         answer=result.plain if plain else result.answer,
         route_to=result.route_to,
-        mock_action=result.mock_action,
         matched_keywords=list(result.matched_keywords),
-        mock_calendar_hold=hold,
     )
 
 

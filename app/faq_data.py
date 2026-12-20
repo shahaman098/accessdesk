@@ -19,7 +19,6 @@ class FaqEntry:
     answer: str
     plain: str
     route_to: str
-    mock_action: str
 
 
 FAQ_ENTRIES: tuple[FaqEntry, ...] = (
@@ -29,19 +28,23 @@ FAQ_ENTRIES: tuple[FaqEntry, ...] = (
         keywords=(
             "adjustment", "disability", "disabled", "dyslexi", "adhd", "autis",
             "neurodiverg", "dsa", "extra time", "exam", "extension", "learning support",
+            "presentation", "oral", "viva", "stammer", "stutter", "speech", "more time",
+            "assistance dog", "guide dog",
         ),
         answer=(
             "You can ask for reasonable adjustments (for example extra exam time, rest breaks, "
-            "lecture recordings or alternative formats) through Disability and Neurodiversity "
-            "Services. You do not need a formal diagnosis to start the conversation. Your "
-            "request has been flagged so an adviser contacts you within two working days."
+            "coursework extensions, an alternative to an oral presentation, lecture recordings "
+            "or alternative formats) through Disability and Neurodiversity "
+            "Services. You do not need a formal diagnosis to start the conversation. This page "
+            "does not send anything: contact Disability and Neurodiversity Services yourself to "
+            "start a request."
         ),
         plain=(
-            "You can ask for changes that help you study. For example: more time in exams. "
-            "You do not need a diagnosis to ask. An adviser will contact you in 2 working days."
+            "You can ask for changes that help you study. For example: more time in exams or "
+            "for coursework, or another way to do a presentation. "
+            "You do not need a diagnosis to ask. Contact Disability Services to ask."
         ),
         route_to="disability_services",
-        mock_action="open_adjustment_request",
     ),
     FaqEntry(
         intent="step_free_access",
@@ -60,7 +63,6 @@ FAQ_ENTRIES: tuple[FaqEntry, ...] = (
             "we can move your class to another room. Blue-badge parking is by each main door."
         ),
         route_to="estates_access_team",
-        mock_action="send_access_map",
     ),
     FaqEntry(
         intent="language_support",
@@ -80,7 +82,6 @@ FAQ_ENTRIES: tuple[FaqEntry, ...] = (
             "brief into the box at the top of this page. It makes the brief shorter and clearer."
         ),
         route_to="academic_english_team",
-        mock_action="book_language_session",
     ),
     FaqEntry(
         intent="digital_access",
@@ -99,7 +100,6 @@ FAQ_ENTRIES: tuple[FaqEntry, ...] = (
             "to watch offline. This page works offline after it loads once."
         ),
         route_to="library_it_desk",
-        mock_action="reserve_loan_device",
     ),
     FaqEntry(
         intent="communication_access",
@@ -109,16 +109,15 @@ FAQ_ENTRIES: tuple[FaqEntry, ...] = (
             "hard of hearing", "hear", "transcript", "loop", "lip read",
         ),
         answer=(
-            "Society events can book a BSL interpreter or live captioner with 5 working days' "
-            "notice, paid from the Students' Union access fund. Recorded talks get captions and "
-            "a transcript. Main lecture theatres have hearing loops."
+            "Disability Services can book a BSL interpreter or live captioner for lectures, "
+            "seminars, vivas and exams, ideally with 5 working days' notice. Recorded lectures "
+            "get captions and a transcript. Main lecture theatres have hearing loops."
         ),
         plain=(
-            "We can book a BSL interpreter or live captions for events. Please ask 5 working "
-            "days before. Recorded talks will have captions and a written transcript."
+            "You can get a BSL interpreter or live captions for classes, vivas and exams. Ask "
+            "5 working days before if you can. Recorded lectures have captions and a transcript."
         ),
-        route_to="events_access_coordinator",
-        mock_action="request_interpreter",
+        route_to="disability_services",
     ),
     FaqEntry(
         intent="sensory_quiet_space",
@@ -128,16 +127,15 @@ FAQ_ENTRIES: tuple[FaqEntry, ...] = (
             "crowd", "calm", "busy", "low light",
         ),
         answer=(
-            "Every society event has a marked quiet room nearby, and event pages list expected "
-            "noise, lighting and crowd levels in advance. You can leave and come back at any "
-            "time, no explanation needed."
+            "The library has bookable quiet study rooms and a low-light zone. For exams, you can "
+            "ask for a smaller, quieter room as a reasonable adjustment. In a lecture or seminar "
+            "you can step out and come back at any time, no explanation needed."
         ),
         plain=(
-            "There is a quiet room near every event. Event pages tell you how loud and busy "
-            "it will be. You can leave and come back at any time."
+            "The library has quiet rooms you can book. You can ask to sit exams in a smaller, "
+            "quieter room. You can leave a class and come back at any time."
         ),
-        route_to="events_access_coordinator",
-        mock_action="share_sensory_guide",
+        route_to="library_it_desk",
     ),
     FaqEntry(
         intent="accessible_formats",
@@ -147,16 +145,15 @@ FAQ_ENTRIES: tuple[FaqEntry, ...] = (
             "blind", "visually impaired", "low vision", "font", "colour", "color",
         ),
         answer=(
-            "Any society document can be sent as large print, easy read, plain text for screen "
-            "readers, or Braille (allow 10 working days for Braille). Tell us the format and "
-            "the document."
+            "Reading lists, slides and handouts can be provided as large print, easy read, "
+            "screen-reader-friendly files, or Braille (allow 10 working days for Braille). Ask "
+            "the library's alternative formats service and name the document and format."
         ),
         plain=(
-            "We can send any document in large print, easy read, plain text or Braille. "
-            "Tell us which document and which format."
+            "You can get readings and slides in large print, easy read or Braille. Ask the "
+            "library. Say which document and which format."
         ),
-        route_to="committee_inbox",
-        mock_action="queue_format_conversion",
+        route_to="library_it_desk",
     ),
     FaqEntry(
         intent="lecture_access",
@@ -176,83 +173,99 @@ FAQ_ENTRIES: tuple[FaqEntry, ...] = (
             "Slides go online before the lecture. If a lecture was not recorded, ask your lecturer."
         ),
         route_to="module_leader",
-        mock_action="request_recording",
     ),
     FaqEntry(
-        intent="membership",
-        label="Membership",
-        keywords=("join", "member", "signup", "sign up", "fee", "hardship"),
-        answer=(
-            "Membership is open all year. Fill the Students' Union form and pay the £5 fee. "
-            "If cost is a barrier, the hardship waiver makes it free, no questions asked."
+        intent="attendance_health",
+        label="Health, attendance and missed classes",
+        keywords=(
+            "chronic", "fatigue", "illness", "ill", "sick", "condition", "pain", "hospital",
+            "missing", "miss", "attendance", "absence", "absent", "morning", "9am",
         ),
-        plain="You can join at any time. It costs £5. If you cannot pay, you can join for free.",
-        route_to="membership_bot",
-        mock_action="hold_signup_slot",
-    ),
-    FaqEntry(
-        intent="events",
-        label="Events",
-        keywords=("event", "workshop", "talk", "when", "next", "calendar", "meetup"),
         answer=(
-            "We run weekly study sessions on Wednesdays at 6pm and a monthly industry talk. "
-            "Every event page lists step-free access, captions and quiet-room details."
+            "If a health condition makes you miss classes, you can ask for adjustments such as "
+            "recorded seminars, flexible attendance or later sessions, through Disability and "
+            "Neurodiversity Services. For a short illness, tell your module leader and use the "
+            "extenuating circumstances process if it affects a deadline."
         ),
         plain=(
-            "Study sessions are every Wednesday at 6pm. There is a talk every month. "
-            "Each event page says how to get in and what support is there."
+            "If your health makes you miss classes, you can ask for changes. For example: "
+            "recordings, or later classes. Contact Disability Services. If you are ill near a "
+            "deadline, tell your lecturer."
         ),
-        route_to="events_team",
-        mock_action="send_event_digest",
+        route_to="disability_services",
     ),
     FaqEntry(
-        intent="room_booking",
-        label="Room booking",
-        keywords=("book", "room", "venue", "hall", "location", "where"),
+        intent="reading_load",
+        label="Reading lists and study skills",
+        keywords=(
+            "too much to read", "readings", "study skills", "note-taking", "plan my reading",
+            "essay", "writing", "organise", "organize", "focus",
+        ),
         answer=(
-            "Room bookings go through the Students' Union portal. Filter by 'step-free' and "
-            "'hearing loop' when you book. For urgent changes, email the committee."
+            "Study skills advisers run free one-to-one sessions on planning reading, note-taking "
+            "and essay structure. Ask your module leader which readings are essential. Text-to-"
+            "speech software is free on library computers, and this page can read a brief aloud."
         ),
         plain=(
-            "Book rooms on the Students' Union website. You can choose rooms with no steps "
-            "and with hearing loops."
+            "Study skills advisers can help you plan your reading, for free. Ask your lecturer "
+            "which readings matter most. Library computers can read text aloud to you."
         ),
-        route_to="committee_inbox",
-        mock_action="mock_room_hold",
+        route_to="academic_english_team",
+    ),
+    FaqEntry(
+        intent="mental_health",
+        label="Mental health and crisis support",
+        keywords=(
+            "suicid", "self-harm", "self harm", "kill myself", "end my life", "want to die",
+            "mental health", "depress", "crisis", "can't cope", "cant cope", "hopeless",
+            "end it all", "alive anymore", "alive any more", "don't want to live", "dont want to live",
+            "hurt myself", "overdose", "not safe",
+        ),
+        answer=(
+            "If you are in danger or thinking about suicide, call 999 now, or Samaritans free on "
+            "116 123 at any time, day or night. For ongoing support, contact the university "
+            "wellbeing service; mental health conditions can also count for reasonable "
+            "adjustments, such as extensions, through Disability and Neurodiversity Services."
+        ),
+        plain=(
+            "If you are in danger or thinking about suicide, call 999 now. Or call Samaritans "
+            "for free on 116 123, any time. You can also contact the wellbeing service."
+        ),
+        route_to="welfare_officer",
     ),
     FaqEntry(
         intent="welfare",
         label="Welfare and safety",
         keywords=(
-            "complaint", "harass", "unsafe", "welfare", "discriminat", "bullied",
+            "complaint", "harass", "unsafe", "welfare", "discriminat", "bullied", "racis",
             "emergency", "support",
         ),
         answer=(
-            "Your message is treated confidentially. A welfare officer will contact you within "
-            "one working day. In an emergency call campus security or 999."
+            "Contact the student welfare team directly; this page does not send messages. "
+            "Reports are treated confidentially. In an emergency call campus security or 999; "
+            "Samaritans are free on 116 123, day or night."
         ),
         plain=(
-            "Your message is private. A welfare officer will contact you in 1 working day. "
+            "Contact the welfare team. They keep it private. This page does not send messages. "
             "In an emergency, call 999."
         ),
         route_to="welfare_officer",
-        mock_action="escalate_priority",
     ),
     FaqEntry(
         intent="general",
         label="General",
-        keywords=("hello", "hi", "who", "about", "society"),
+        keywords=("hello", "hi", "who", "about"),
         answer=(
-            "AccessDesk answers questions about access, adjustments, events and membership, "
-            "and sends anything it cannot answer to a person. Try asking about step-free "
-            "routes, captions, quiet rooms or extra exam time."
+            "I can't answer that one yet. I answer questions about access to learning: extra "
+            "exam time, lectures, health and attendance, captions, formats, quiet spaces and "
+            "English support. For anything else, contact Student Services directly. If you "
+            "are in danger, call 999; Samaritans are free on 116 123."
         ),
         plain=(
-            "Ask me about getting into buildings, captions, quiet rooms, or help with exams. "
-            "If I cannot answer, a person will."
+            "I can't answer that yet. Ask me about exams, lectures, captions or quiet rooms. "
+            "Or contact Student Services. If you are in danger, call 999. Samaritans: 116 123."
         ),
         route_to="general_inbox",
-        mock_action="log_interaction",
     ),
 )
 

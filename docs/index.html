@@ -83,7 +83,7 @@
   <header>
     <h1>AccessDesk</h1>
     <p class="tag">For students who find assignment briefs hard to read, because of dyslexia, ADHD, a learning disability or English as an additional language. Paste a brief and get the deadline, a checklist of what to do, and a plain-language version you can listen to.</p>
-    <p class="offline" id="offline-note">Works offline once the page has loaded, and nothing you paste leaves your device.</p>
+    <p class="offline" id="offline-note">Works offline once the page has loaded. Nothing you paste is uploaded; read-aloud uses a voice on your device where your browser has one.</p>
   </header>
   <main id="main">
     <fieldset>
@@ -116,13 +116,14 @@
         <h3>What you need to do</h3>
         <p class="hint">Tick each step when it is done. Your ticks are not saved.</p>
         <ol class="steps" id="steps"></ol>
+        <p id="no-steps" hidden>No clear tasks found in this brief. Read the plain-language version below.</p>
         <div id="warn-wrap" hidden>
           <h3>Watch out</h3>
           <div class="warn" id="warnings"></div>
         </div>
         <h3>Plain-language version</h3>
         <div class="plain" id="plain"></div>
-        <details id="words-wrap">
+        <details id="words-wrap" open>
           <summary>Words to know (what each academic phrase means)</summary>
           <dl class="words" id="words"></dl>
         </details>
@@ -142,6 +143,7 @@
           <button type="button" class="secondary" id="mic" hidden aria-pressed="false">🎤 Speak your question</button>
           <button type="button" class="secondary" id="replay" hidden>🔊 Read answer again</button>
         </div>
+        <p class="hint" id="mic-hint" hidden>Speaking uses your browser's speech service; in Chrome the audio is sent to Google. Typing keeps everything on your device.</p>
       </form>
 
       <h3 id="try-heading">Try a question</h3>
@@ -166,7 +168,7 @@
     </section>
   </main>
   <footer>
-    <p>Built for AccessED Hacks. The access answers are a synthetic demo corpus for one university, not real policy; the brief simplifier works on any text. Limits and test results are in the <a href="https://github.com/shahaman098/accessdesk#limitations">README</a>. Source: <a href="https://github.com/shahaman098/accessdesk">GitHub</a>.</p>
+    <p>Built for AccessED Hacks. The access answers are a synthetic demo corpus for one university, not real policy; the brief simplifier works on most English briefs, with the limits listed in the README. Limits and test results are in the <a href="https://github.com/shahaman098/accessdesk#limitations">README</a>. Source: <a href="https://github.com/shahaman098/accessdesk">GitHub</a>.</p>
   </footer>
 
   <script src="router.js"></script>
@@ -177,15 +179,11 @@
     const ROUTE_NAMES = {
       disability_services: "Disability and Neurodiversity Services",
       estates_access_team: "Estates access team",
-      events_access_coordinator: "Events access coordinator",
       module_leader: "Your module leader",
       academic_english_team: "Academic English team",
       library_it_desk: "Library and IT desk",
-      committee_inbox: "Society committee",
-      membership_bot: "Membership desk",
-      events_team: "Events team",
-      welfare_officer: "Welfare officer (priority)",
-      general_inbox: "General inbox",
+      welfare_officer: "Student welfare team",
+      general_inbox: "Student Services",
     };
     const $ = (id) => document.getElementById(id);
     const store = window.localStorage;
@@ -217,6 +215,10 @@
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "en-GB"; u.rate = 0.95;
+      // Prefer a voice that runs on the device, so read-aloud also works offline and privately.
+      const voices = window.speechSynthesis.getVoices().filter((v) => v.lang && v.lang.startsWith("en"));
+      const local = voices.find((v) => v.localService && v.lang === "en-GB") || voices.find((v) => v.localService);
+      if (local) u.voice = local;
       window.speechSynthesis.speak(u);
     }
     function el(tag, text, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
@@ -228,7 +230,8 @@
         const d = el("div"); d.append(el("dt", k), el("dd", v || "Not found, check the brief")); facts.appendChild(d);
       });
       const steps = $("steps"); steps.innerHTML = "";
-      (r.steps.length ? r.steps : ["No clear tasks found. Read the plain version below."]).forEach((s, i) => {
+      $("no-steps").hidden = !!r.steps.length;
+      r.steps.forEach((s, i) => {
         const li = el("li"); const lab = el("label"); const box = document.createElement("input");
         box.type = "checkbox"; box.id = "step-" + i; lab.htmlFor = box.id;
         lab.append(box, el("span", (i + 1) + ". " + s)); li.appendChild(lab); steps.appendChild(li);
@@ -255,6 +258,7 @@
     function briefSpeech(r) {
       const f = r.facts;
       return [f.deadline ? "Deadline: " + f.deadline + "." : "", f.length ? "Length: " + f.length + "." : "",
+              f.weight ? "Worth: " + f.weight + "." : "",
               "What you need to do."].concat(r.steps).concat(r.warnings.length ? ["Watch out."].concat(r.warnings) : []).join(" ");
     }
     $("brief-form").addEventListener("submit", () => {
@@ -277,7 +281,11 @@
       const box = $("result"); box.innerHTML = "";
       box.appendChild(el("p", text, "answer"));
       const topic = el("p", null, "meta"); topic.append(el("strong", "Topic: "), r.label); box.appendChild(topic);
-      const sent = el("p", null, "meta"); sent.append(el("strong", "Passed to: "), ROUTE_NAMES[r.route_to] || r.route_to); box.appendChild(sent);
+      // Show why this answer was picked, so a wrong match is easy to spot.
+      if (r.matched_keywords && r.matched_keywords.length) {
+        const why = el("p", null, "meta"); why.append(el("strong", "Matched on: "), r.matched_keywords.join(", ")); box.appendChild(why);
+      }
+      const sent = el("p", null, "meta"); sent.append(el("strong", "Who can help: "), ROUTE_NAMES[r.route_to] || r.route_to); box.appendChild(sent);
       $("json").textContent = JSON.stringify(r, null, 2);
       $("replay").hidden = !("speechSynthesis" in window);
       if (allowSpeak && $("opt-speak").checked) speak(text);
@@ -297,7 +305,7 @@
 
     const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (Rec) {
-      const mic = $("mic"); mic.hidden = false;
+      const mic = $("mic"); mic.hidden = false; $("mic-hint").hidden = false;
       const rec = new Rec(); rec.lang = "en-GB"; rec.interimResults = false;
       rec.onresult = (e) => { const t = e.results[0][0].transcript; $("q").value = t; ask(t); };
       rec.onend = () => { mic.setAttribute("aria-pressed", "false"); mic.textContent = "🎤 Speak your question"; };
@@ -309,7 +317,7 @@
 
     // ---- offline support
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
-      navigator.serviceWorker.register("sw.js").catch(() => { $("offline-note").textContent = "Nothing you paste leaves your device."; });
+      navigator.serviceWorker.register("sw.js").catch(() => { $("offline-note").textContent = "Nothing you paste is uploaded."; });
     }
   })();
   </script>

@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 import os
 AXE = open(os.environ.get("AXE_JS", "node_modules/axe-core/axe.min.js")).read()
 EXE = os.environ.get("CHROME")  # optional path to a local Chromium
-URL = "http://localhost:8765/"
+URL = os.environ.get("ACCESSDESK_URL", "http://localhost:8765/")
 report = {}
 def run_axe(page, label):
     page.add_script_tag(content=AXE)
@@ -17,8 +17,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={"width": 1280, "height": 900})
     pg = ctx.new_page(); pg.goto(URL); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_load_state("networkidle")
     run_axe(pg, "default, empty")
-    pg.click("#sample"); pg.click("#simplify"); pg.get_by_role("button", name="My lecturer talks too fast and I can't keep up").click(); pg.wait_for_selector("text=Passed to:")
-    pg.click("#words-wrap summary")
+    pg.click("#sample"); pg.click("#simplify"); pg.get_by_role("button", name="My lecturer talks too fast and I can't keep up").click(); pg.wait_for_selector("text=Who can help:")
     run_axe(pg, "default, results shown")
     pg.check("#opt-contrast"); run_axe(pg, "high contrast, results shown")
     pg.uncheck("#opt-contrast"); pg.check("#opt-readable"); run_axe(pg, "easier-to-read, results shown")
@@ -41,7 +40,7 @@ with sync_playwright() as p:
     ctx.set_offline(True); pg.reload()
     pg.click("#sample"); pg.click("#simplify")
     report["offline after first load: brief works"] = pg.inner_text("#brief-status")
-    pg.get_by_role("button", name="My internet is bad at home, can I still do the course?").click(); pg.wait_for_selector("text=Passed to:")
+    pg.get_by_role("button", name="My internet is bad at home, can I still do the course?").click(); pg.wait_for_selector("text=Who can help:")
     report["offline: access question works"] = pg.inner_text("#result")[:80]
     b.close()
 print(json.dumps(report, indent=1))

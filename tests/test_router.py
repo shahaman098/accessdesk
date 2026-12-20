@@ -24,9 +24,8 @@ CASES = [
     ("I'm deaf, will the talk have captions?", "communication_access"),
     ("Events get too loud and busy for me. Is there a quiet room?", "sensory_quiet_space"),
     ("Can I get the handbook in large print?", "accessible_formats"),
-    ("How do I join the society and pay the fee?", "membership"),
-    ("When is the next workshop event?", "events"),
-    ("Can I book a room for our meetup?", "room_booking"),
+    ("I have a chronic illness and keep missing seminars", "attendance_health"),
+    ("There is too much to read on my reading list", "reading_load"),
     ("I need welfare support, something unsafe happened", "welfare"),
     # Unscripted questions from the 19 Dec review that the first router got wrong.
     ("I use a wheelchair, how do I get into the library?", "step_free_access"),
@@ -58,8 +57,15 @@ def test_word_start_matching() -> None:
     assert "hi" not in route_question("which one").matched_keywords
 
 
-def test_welfare_escalates() -> None:
-    assert route_question("I was harassed and feel unsafe").mock_action == "escalate_priority"
+def test_welfare_routes_to_welfare() -> None:
+    assert route_question("I was harassed and feel unsafe").intent == "welfare"
+
+
+def test_crisis_questions_get_urgent_help() -> None:
+    for q in ("I feel suicidal", "I want to kill myself", "I want to end it all", "I don't want to be alive anymore", "I'm struggling with my mental health and can't focus on my coursework"):
+        r = route_question(q)
+        assert r.intent == "mental_health", q
+        assert "116 123" in r.answer and "116 123" in r.plain
 
 
 def test_api_plain_language() -> None:
@@ -70,10 +76,14 @@ def test_api_plain_language() -> None:
     assert data["answer"] == route_question("Is there a quiet room?").plain
 
 
-def test_api_room_hold() -> None:
-    data = client.post("/api/ask", json={"question": "Can I book a room for our meetup?"}).json()
-    assert data["intent"] == "room_booking"
-    assert data["mock_calendar_hold"]
+def test_no_answer_claims_something_was_sent() -> None:
+    """The page never sends anything, so no answer may say it was flagged or passed on."""
+    from app.faq_data import FAQ_ENTRIES
+    for e in FAQ_ENTRIES:
+        for text in (e.answer, e.plain):
+            low = text.lower()
+            for claim in ("flagged", "will contact you", "contacts you", "a person will", "sends anything"):
+                assert claim not in low, (e.intent, claim)
 
 
 def test_health_and_site() -> None:
@@ -95,3 +105,9 @@ def test_browser_router_matches_python() -> None:
     )
     out = subprocess.run(["node", "-e", script], cwd=ROOT, capture_output=True, text=True, check=True)
     assert json.loads(out.stdout) == [route_question(q).intent for q, _ in CASES]
+
+
+def test_every_fallback_mentions_emergency_help() -> None:
+    general = route_question("tell me something completely unrelated about llamas")
+    assert general.intent == "general"
+    assert "999" in general.answer and "999" in general.plain

@@ -1,5 +1,5 @@
 // Cache the whole app on first visit so it keeps working with no connection.
-const CACHE = "accessdesk-v3";
+const CACHE = "accessdesk-v6";
 const FILES = ["./", "index.html", "router.js", "brief.js", "faq.json"];
 
 self.addEventListener("install", (e) => {

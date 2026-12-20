@@ -20,7 +20,7 @@
       intent: entry.intent, label: entry.label,
       confidence: Math.round(conf * 100) / 100,
       answer: answer || entry.answer, plain: answer || entry.plain,
-      route_to: entry.route_to, mock_action: entry.mock_action,
+      route_to: entry.route_to,
       matched_keywords: matched,
     };
   }

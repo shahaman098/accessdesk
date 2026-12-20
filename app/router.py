@@ -29,7 +29,6 @@ class RouteResult:
     answer: str
     plain: str
     route_to: str
-    mock_action: str
     matched_keywords: tuple[str, ...]
 
 
@@ -61,7 +60,6 @@ def _result(entry: FaqEntry, conf: float, matched: tuple[str, ...], answer: str 
         answer=answer or entry.answer,
         plain=answer or entry.plain,
         route_to=entry.route_to,
-        mock_action=entry.mock_action,
         matched_keywords=matched,
     )
 

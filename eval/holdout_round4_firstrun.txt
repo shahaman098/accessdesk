@@ -1,0 +1,29 @@
+2026-12-20T01:52:45Z
+14b39696c3ac4cb14aa44e94f7e2ccddb3213d83  docs/brief.js
+PASS  dense humanities essay: deadline want='noon on Monday 1 March 2027' got='noon on Monday 1 March 2027'
+PASS  dense humanities essay: length want='3,000 words' got='3,000 words'
+FAIL  dense humanities essay: weight want='20% (fifth)' got=None
+PASS  dense humanities essay: reading ease 31 -> 34, want easier
+FAIL  dense humanities essay: checklist has 0 steps, want >= 1
+PASS  dense humanities essay: watch out mentions 'not be marked' -> ['Essays exceeding the word limit by more than ten per cent will not be marked beyond that limit.']
+      steps=0 warnings=1 ease 31->34
+PASS  lettered lab sheet: deadline want='5pm on 22 January' got='5pm on 22 January'
+PASS  lettered lab sheet: length want=None got=None
+PASS  lettered lab sheet: weight want='10%' got='10%'
+FAIL  lettered lab sheet: checklist has 1 steps, want >= 3
+PASS  lettered lab sheet: watch out mentions 'zero' -> ['Lab books submitted late receive a mark of zero.']
+      steps=1 warnings=1 ease 79->79
+FAIL  US syllabus op-ed: deadline want='11:59pm EST on 3/15' got=None
+PASS  US syllabus op-ed: length want='600-800 words' got='600-800 words'
+PASS  US syllabus op-ed: weight want='15%' got='15%'
+FAIL  US syllabus op-ed: checklist has 1 steps, want >= 2
+PASS  US syllabus op-ed: watch out mentions 'lose 5%' -> ['Late papers lose 5% per day.']
+      steps=1 warnings=1 ease 70->74
+FAIL  group presentation with week deadline: deadline want='midnight on the Friday of Week 8' got='Week 8'
+PASS  group presentation with week deadline: length want=None got=None
+PASS  group presentation with week deadline: weight want='25%' got='25%'
+FAIL  group presentation with week deadline: checklist has 0 steps, want >= 2
+FAIL  group presentation with week deadline: watch out mentions 'not be assessed' -> []
+      steps=0 warnings=0 ease 60->60
+
+13 of 21 checks passed on 4 unseen briefs (eval/holdout_briefs_round4.json)
