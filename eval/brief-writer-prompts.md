@@ -1,6 +1,6 @@
 # Instructions given to the brief-writing agents (rounds 5 and 6)
 
-Each round's briefs were written by a separate AI agent (Claude, in its own session) that was told not to open the code or any earlier test brief until it had scored the code once. These are the instructions each agent was given, word for word, except that the absolute path of this repo on the author's computer is replaced by `this repo`. The agent wrote the briefs and the expected answers, then ran the scorer once and saved the raw output (`eval/holdout_round5_firstrun.txt`, `eval/holdout_round6_firstrun.txt`). The code each one scored is kept in `eval/frozen/`.
+Each round's briefs were written by a separate AI agent (in its own session) that was told not to open the code or any earlier test brief until it had scored the code once. These are the instructions each agent was given, word for word, except that the absolute path of this repo on the author's computer is replaced by `this repo`. The agent wrote the briefs and the expected answers, then ran the scorer once and saved the raw output (`eval/holdout_round5_firstrun.txt`, `eval/holdout_round6_firstrun.txt`). The code each one scored is kept in `eval/frozen/`.
 
 ## Round 5 (sent 2026-12-20 10:18 UTC)
 

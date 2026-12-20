@@ -129,7 +129,7 @@ Reproduce (needs Node 18+ on the PATH): `pytest -q`, `python eval/run_blind.py`,
   adviser will contact you" answers, the accessibility audit, the screen-reader walkthrough and
   their fixes, the video and this write-up. Reviewed in five AI judging sessions (our own
   agents), with two more writing the round 5 and 6 briefs (their instructions are in
-  `eval/brief-writer-prompts.md`); built with AI coding assistance (Claude Code).
+  `eval/brief-writer-prompts.md`); built with AI coding assistance.
 
 ## How it works
 
@@ -154,6 +154,6 @@ pytest -q
 
 No third-party libraries in the web app. Python: FastAPI, Uvicorn, pytest. Testing: axe-core,
 Playwright. Demo video narration: Kokoro text-to-speech (a synthetic voice). Built with AI
-coding assistance (Claude Code); the glossary, sample briefs and access answers are synthetic. MIT licence, see [LICENSE](LICENSE).
+coding assistance; the glossary, sample briefs and access answers are synthetic. MIT licence, see [LICENSE](LICENSE).
 
 Built by Aman Kumar Sah (`shahaman098`), Brunel University London.
